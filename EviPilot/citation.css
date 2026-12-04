@@ -1,0 +1,130 @@
+.citation-section {
+  padding: 88px 0;
+  border-top: 1px solid #c9ddd8;
+  background: #e9f3f0;
+}
+
+.citation-card {
+  padding: 38px 40px 32px;
+  overflow: hidden;
+  border: 1px solid rgba(125, 197, 185, .28);
+  border-radius: 24px;
+  color: #eff9f6;
+  background: linear-gradient(135deg, #102f3a 0%, #174d4f 62%, #286763 100%);
+  box-shadow: 0 22px 58px rgba(16, 47, 58, .16);
+}
+
+.citation-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 36px;
+}
+
+.citation-copy-block { min-width: 0; }
+
+.citation-eyebrow {
+  margin: 0 0 12px;
+  color: #7bd2c4;
+  font: 600 12px/1.5 'IBM Plex Mono', ui-monospace, monospace;
+  letter-spacing: .12em;
+}
+
+.citation-copy-block h2 {
+  margin: 0;
+  color: #fff;
+  font-size: clamp(34px, 3vw, 48px);
+  line-height: 1.08;
+  letter-spacing: -.04em;
+}
+
+.citation-copy-block > p:last-child {
+  margin: 12px 0 0;
+  color: #b8d6d1;
+  font-size: 16px;
+}
+
+.citation-actions {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 12px;
+}
+
+.citation-actions > a,
+.citation-copy-button {
+  min-height: 44px;
+  border-radius: 999px;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.citation-actions > a {
+  display: inline-flex;
+  align-items: center;
+  padding: 10px 17px;
+  border: 1px solid rgba(198, 232, 225, .36);
+  color: #e6f5f1;
+  transition: border-color .18s, background .18s;
+}
+
+.citation-actions > a:hover {
+  border-color: rgba(198, 232, 225, .7);
+  background: rgba(255, 255, 255, .08);
+}
+
+.citation-copy-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  padding: 10px 18px;
+  border: 1px solid #b9e3da;
+  color: #123c3d;
+  background: #dff3ee;
+  transition: color .18s, background .18s, border-color .18s;
+}
+
+.citation-copy-button:hover { background: #f1fbf8; }
+.citation-copy-button.is-copied { border-color: #87d7c5; background: #9fe1d2; }
+.citation-copy-button svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; }
+
+.citation-code {
+  margin: 30px 0 0;
+  padding: 24px 26px;
+  overflow-x: auto;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  border: 1px solid rgba(175, 221, 211, .24);
+  border-radius: 14px;
+  color: #dcefeb;
+  background: rgba(4, 29, 35, .62);
+  font: 14px/1.75 'IBM Plex Mono', ui-monospace, monospace;
+  scrollbar-color: #6b9d96 rgba(4, 29, 35, .4);
+}
+
+.citation-code code { font: inherit; }
+
+.citation-status {
+  min-height: 1.5em;
+  margin: 10px 2px 0;
+  color: #9ed9cd;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+@media (max-width: 760px) {
+  .citation-section { padding: 62px 0; }
+  .citation-card { padding: 28px 24px 23px; border-radius: 18px; }
+  .citation-head { display: block; }
+  .citation-actions { margin-top: 24px; }
+  .citation-code { margin-top: 22px; padding: 19px; }
+}
+
+@media (max-width: 480px) {
+  .citation-card { padding: 24px 18px 20px; }
+  .citation-actions { display: grid; grid-template-columns: 1fr 1fr; }
+  .citation-actions > a, .citation-copy-button { width: 100%; padding-inline: 12px; }
+  .citation-copy-block h2 { font-size: 34px; }
+  .citation-code { padding: 16px; font-size: 14px; }
+}

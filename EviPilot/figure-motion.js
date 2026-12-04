@@ -3,10 +3,24 @@
   if (params.get('motionLabSource') === '1') return;
 
   const DURATION = 8000;
+  const LOOP_DURATIONS = { harness: 7800, training: 8000, transfer: 5900 };
   const COLORS = { harness: '#008d83', training: '#2586b7', transfer: '#c49d08' };
+  const HARNESS_ROUNDS = [
+    { turn: [120, 700], state: [620, 1080], feedback: [700, 1260], vlm: [1220, 1660], code: [1600, 2010], next: [1950, 2320] },
+    { turn: [2520, 3100], state: [3020, 3480], feedback: [3100, 3660], vlm: [3620, 4060], code: [4000, 4410], next: [4350, 4720] },
+    { turn: [4920, 5500], state: [5420, 5880], feedback: [5500, 6060], vlm: [6020, 6460], code: [6400, 6810], next: [6750, 7120] }
+  ];
   const animations = [];
   const arrowSequences = [];
+  let activeTimeline = 'harness';
   const clean = value => String(value || '').replace(/\s+/g, ' ').trim();
+  const registerAnimation = (...items) => items.forEach(animation => {
+    animations.push({ animation, timeline: activeTimeline });
+  });
+  const timelineTime = (elapsed, timeline) => {
+    const duration = LOOP_DURATIONS[timeline] || DURATION;
+    return ((elapsed % duration) + duration) % duration;
+  };
 
   const afterLayout = async () => {
     if (document.fonts?.ready) await document.fonts.ready;
@@ -95,7 +109,7 @@
       { opacity: 0, transform: 'scale(1.18)', offset: 1 }
     ], { duration: DURATION, iterations: Infinity, fill: 'both', easing: 'linear' });
     animation.pause();
-    animations.push(animation);
+    registerAnimation(animation);
   };
 
   const makeAnimation = (node, color, start, end, kind = 'text', showHalo = false) => {
@@ -110,7 +124,7 @@
       ? `saturate(1.3) brightness(1.06) drop-shadow(0 0 3px ${color})`
       : `drop-shadow(0 0 .7px ${color})`;
     const base = fixedColor
-      ? { fill: color, filter: 'brightness(.58)', opacity: .34 }
+      ? { fill: '#9aa8b0', filter: 'none', opacity: .48 }
       : kind === 'image' ? { filter: 'grayscale(.45)', opacity: .3 }
         : { fill: baseFill, filter: 'none', opacity: .28 };
     const active = kind === 'image'
@@ -139,7 +153,7 @@
       { ...base, offset: after }, { ...base, offset: 1 }
     ], { duration: DURATION, iterations: Infinity, fill: 'both', easing: 'linear' });
     animation.pause();
-    animations.push(animation);
+    registerAnimation(animation);
     if (showHalo) makeFocusHalo(node, color, start, end, kind);
   };
 
@@ -169,7 +183,7 @@
     frames.push({ opacity: 0, transform: 'scale(1.18)', offset: 1 });
     const animation = halo.animate(frames, { duration: DURATION, iterations: Infinity, fill: 'both', easing: 'linear' });
     animation.pause();
-    animations.push(animation);
+    registerAnimation(animation);
   };
 
   const makePulseSequence = (node, color, windows, showHalo = false) => {
@@ -191,11 +205,33 @@
     frames.push({ ...base, offset: 1 });
     const animation = node.animate(frames, { duration: DURATION, iterations: Infinity, fill: 'both', easing: 'linear' });
     animation.pause();
-    animations.push(animation);
+    registerAnimation(animation);
     if (showHalo) makePulseSequenceHalo(node, color, windows);
   };
 
-  const makeArrowSequence = (node, color, windows) => {
+  const makeTextSequence = (node, color, windows) => {
+    if (!node) return;
+    node.dataset.motionTarget = 'true';
+    const baseFill = getComputedStyle(node).fill || '#182f3c';
+    const base = { fill: baseFill, filter: 'none', opacity: .28 };
+    const active = { fill: color, filter: `drop-shadow(0 0 1.5px ${color})`, opacity: 1 };
+    const settled = { fill: color, filter: `drop-shadow(0 0 .7px ${color})`, opacity: .9 };
+    const frames = [{ ...base, offset: 0 }];
+    windows.forEach(([start, end]) => frames.push(
+      { ...base, offset: Math.max(0, start - 90) / DURATION },
+      { ...base, offset: start / DURATION },
+      { ...active, offset: Math.min(end, start + 130) / DURATION },
+      { ...settled, offset: Math.min(end, start + 260) / DURATION },
+      { ...settled, offset: end / DURATION },
+      { ...base, offset: Math.min(DURATION, end + 150) / DURATION }
+    ));
+    frames.push({ ...base, offset: 1 });
+    const animation = node.animate(frames, { duration: DURATION, iterations: Infinity, fill: 'both', easing: 'linear' });
+    animation.pause();
+    registerAnimation(animation);
+  };
+
+  const makeArrowSequence = (node, color, windows, softColor = '#93cfc6') => {
     if (!node) return;
     const hasFill = node.hasAttribute('fill') && node.getAttribute('fill') !== 'none';
     const hasStroke = node.hasAttribute('stroke') && node.getAttribute('stroke') !== 'none';
@@ -208,7 +244,95 @@
       node.setAttribute('stroke-linejoin', 'round');
       node.setAttribute('vector-effect', 'non-scaling-stroke');
     }
-    arrowSequences.push({ node, color, softColor: '#93cfc6', windows, hasFill, hasStroke });
+    arrowSequences.push({ node, color, softColor, windows, hasFill, hasStroke, timeline: activeTimeline });
+  };
+
+  const makeHarnessFeedbackRoutes = (svg, outerPath, turnNodes, vlmNode) => {
+    const outer = rootBounds(svg, outerPath);
+    const vlm = rootBounds(svg, vlmNode);
+    if (!outer || !vlm || turnNodes.some(node => !node)) return;
+
+    const namespace = 'http://www.w3.org/2000/svg';
+    const layer = document.createElementNS(namespace, 'g');
+    layer.classList.add('motion-harness-feedback-routes');
+    layer.setAttribute('pointer-events', 'none');
+    layer.setAttribute('aria-hidden', 'true');
+    focusLayer(svg).prepend(layer);
+
+    const spineX = outer.x + .65;
+    const topY = outer.y + 1.62;
+    const endX = outer.x + outer.width;
+    turnNodes.forEach((node, index) => {
+      const bounds = rootBounds(svg, node);
+      if (!bounds) return;
+      const startX = bounds.x - 2.25;
+      const startY = bounds.y + bounds.height * .52;
+      const route = `M ${startX} ${startY} H ${spineX} V ${topY} H ${endX}`;
+
+      if (index < turnNodes.length - 1) {
+        const branch = document.createElementNS(namespace, 'path');
+        Object.entries({ d: `M ${startX} ${startY} H ${spineX}`, fill: 'none', stroke: '#93cfc6',
+          'stroke-width': .95, 'stroke-linecap': 'round', 'vector-effect': 'non-scaling-stroke', opacity: .72 })
+          .forEach(([key, value]) => branch.setAttribute(key, String(value)));
+        layer.append(branch);
+      }
+
+      const origin = document.createElementNS(namespace, 'circle');
+      Object.entries({ cx: startX, cy: startY, r: .78, fill: '#93cfc6', opacity: .78 })
+        .forEach(([key, value]) => origin.setAttribute(key, String(value)));
+      layer.append(origin);
+
+      const highlight = document.createElementNS(namespace, 'path');
+      Object.entries({ d: route, fill: 'none', stroke: COLORS.harness, 'stroke-width': 1.12,
+        'stroke-linecap': 'round', 'stroke-linejoin': 'round', 'vector-effect': 'non-scaling-stroke',
+        pathLength: 1, 'stroke-dasharray': 1, 'stroke-dashoffset': 1, opacity: 0 })
+        .forEach(([key, value]) => highlight.setAttribute(key, String(value)));
+      highlight.style.filter = `drop-shadow(0 0 1.25px ${COLORS.harness})`;
+      layer.append(highlight);
+
+      const arrowHead = document.createElementNS(namespace, 'path');
+      arrowHead.setAttribute('d', `M ${endX} ${topY} L ${endX - 2.8} ${topY - 1.65} L ${endX - 2.8} ${topY + 1.65} Z`);
+      arrowHead.setAttribute('fill', COLORS.harness);
+      arrowHead.setAttribute('opacity', '0');
+      arrowHead.style.filter = `drop-shadow(0 0 1px ${COLORS.harness})`;
+      layer.append(arrowHead);
+
+      const [start, end] = HARNESS_ROUNDS[index].feedback;
+      const before = Math.max(0, start - 90) / DURATION;
+      const inAt = start / DURATION;
+      const travelAt = Math.min(end, start + Math.max(260, (end - start) * .72)) / DURATION;
+      const outAt = end / DURATION;
+      const after = Math.min(DURATION, end + 150) / DURATION;
+      const routeAnimation = highlight.animate([
+        { opacity: 0, strokeDashoffset: 1, offset: 0 },
+        { opacity: 0, strokeDashoffset: 1, offset: before },
+        { opacity: 1, strokeDashoffset: 1, offset: inAt },
+        { opacity: 1, strokeDashoffset: 0, offset: travelAt },
+        { opacity: .92, strokeDashoffset: 0, offset: outAt },
+        { opacity: 0, strokeDashoffset: 0, offset: after },
+        { opacity: 0, strokeDashoffset: 1, offset: 1 }
+      ], { duration: DURATION, iterations: Infinity, fill: 'both', easing: 'linear' });
+      const originAnimation = origin.animate([
+        { fill: '#93cfc6', opacity: .78, offset: 0 },
+        { fill: '#93cfc6', opacity: .78, offset: before },
+        { fill: COLORS.harness, opacity: 1, offset: inAt },
+        { fill: COLORS.harness, opacity: 1, offset: outAt },
+        { fill: '#93cfc6', opacity: .78, offset: after },
+        { fill: '#93cfc6', opacity: .78, offset: 1 }
+      ], { duration: DURATION, iterations: Infinity, fill: 'both', easing: 'linear' });
+      const headAnimation = arrowHead.animate([
+        { opacity: 0, offset: 0 },
+        { opacity: 0, offset: Math.max(inAt, travelAt - .025) },
+        { opacity: 1, offset: travelAt },
+        { opacity: 1, offset: outAt },
+        { opacity: 0, offset: after },
+        { opacity: 0, offset: 1 }
+      ], { duration: DURATION, iterations: Infinity, fill: 'both', easing: 'linear' });
+      routeAnimation.pause();
+      originAnimation.pause();
+      headAnimation.pause();
+      registerAnimation(routeAnimation, originAnimation, headAnimation);
+    });
   };
 
   const makeBubbleAnimation = (textNode, color, start, end) => {
@@ -245,7 +369,7 @@
     ], { duration: DURATION, iterations: Infinity, fill: 'both', easing: 'linear' });
     bubbleAnimation.pause();
     textAnimation.pause();
-    animations.push(bubbleAnimation, textAnimation);
+    registerAnimation(bubbleAnimation, textAnimation);
   };
 
   const makeBubbleSequence = (node, color, windows) => {
@@ -286,7 +410,7 @@
       duration: DURATION, iterations: Infinity, fill: 'both', easing: 'linear'
     });
     bubbleAnimation.pause();
-    animations.push(bubbleAnimation);
+    registerAnimation(bubbleAnimation);
 
     textTargets.forEach(target => {
       target.dataset.motionTarget = 'true';
@@ -306,8 +430,105 @@
         duration: DURATION, iterations: Infinity, fill: 'both', easing: 'linear'
       });
       textAnimation.pause();
-      animations.push(textAnimation);
+      registerAnimation(textAnimation);
     });
+  };
+
+  const makeRewardAnimation = (target, color, start, end) => {
+    if (!target) return;
+    const { fillPath, strokePath, glyphs } = target;
+    const before = Math.max(0, start - 120) / DURATION;
+    const inAt = start / DURATION;
+    const popAt = Math.min(end, start + 180) / DURATION;
+    const settleAt = Math.min(end, start + 460) / DURATION;
+    const outAt = end / DURATION;
+    const after = Math.min(DURATION, end + 260) / DURATION;
+
+    if (fillPath) {
+      const baseFill = fillPath.getAttribute('fill') || '#ffffff';
+      const animation = fillPath.animate([
+        { fill: baseFill, filter: 'none', opacity: .46, offset: 0 },
+        { fill: baseFill, filter: 'none', opacity: .46, offset: before },
+        { fill: baseFill, filter: 'none', opacity: .46, offset: inAt },
+        { fill: color, filter: `brightness(1.1) drop-shadow(0 0 2.4px ${color})`, opacity: 1, offset: popAt },
+        { fill: color, filter: `drop-shadow(0 0 1.2px ${color})`, opacity: .94, offset: settleAt },
+        { fill: color, filter: `brightness(1.06) drop-shadow(0 0 2px ${color})`, opacity: 1, offset: outAt },
+        { fill: baseFill, filter: 'none', opacity: .46, offset: after },
+        { fill: baseFill, filter: 'none', opacity: .46, offset: 1 }
+      ], { duration: DURATION, iterations: Infinity, fill: 'both', easing: 'linear' });
+      animation.pause();
+      registerAnimation(animation);
+    }
+
+    if (strokePath) {
+      const baseStroke = strokePath.getAttribute('stroke') || '#52606d';
+      const animation = strokePath.animate([
+        { stroke: baseStroke, opacity: .46, offset: 0 },
+        { stroke: baseStroke, opacity: .46, offset: before },
+        { stroke: baseStroke, opacity: .46, offset: inAt },
+        { stroke: color, opacity: 1, offset: popAt },
+        { stroke: color, opacity: 1, offset: outAt },
+        { stroke: baseStroke, opacity: .46, offset: after },
+        { stroke: baseStroke, opacity: .46, offset: 1 }
+      ], { duration: DURATION, iterations: Infinity, fill: 'both', easing: 'linear' });
+      animation.pause();
+      registerAnimation(animation);
+    }
+
+    glyphs.forEach(glyph => {
+      const baseFill = glyph.getAttribute('fill') || '#1d2631';
+      const animation = glyph.animate([
+        { fill: baseFill, opacity: .46, offset: 0 },
+        { fill: baseFill, opacity: .46, offset: before },
+        { fill: baseFill, opacity: .46, offset: inAt },
+        { fill: '#ffffff', opacity: 1, offset: popAt },
+        { fill: '#ffffff', opacity: 1, offset: outAt },
+        { fill: baseFill, opacity: .46, offset: after },
+        { fill: baseFill, opacity: .46, offset: 1 }
+      ], { duration: DURATION, iterations: Infinity, fill: 'both', easing: 'linear' });
+      animation.pause();
+      registerAnimation(animation);
+    });
+  };
+
+  const trainingRewardTargets = svg => {
+    const groups = [...svg.querySelectorAll('use[data-text]')]
+      .filter(node => (node.getAttribute('href') || node.getAttribute('xlink:href') || '') === '#font_161_396')
+      .map(node => ({ group: node.parentElement, point: rootPosition(svg, node) }))
+      .filter(item => item.point.x > 300 && item.point.x < 320 && item.point.y > 90 && item.point.y < 130)
+      .sort((a, b) => a.point.y - b.point.y);
+
+    return groups.map(({ group }) => ({
+      fillPath: group.previousElementSibling?.previousElementSibling?.querySelector('path[fill]'),
+      strokePath: group.previousElementSibling?.querySelector('path[stroke]'),
+      glyphs: [...group.querySelectorAll('use')]
+    }));
+  };
+
+  const animateTrainingArrows = svg => {
+    const arrows = [...svg.querySelectorAll('path')]
+      .map(node => ({ node, box: rootBounds(svg, node) }))
+      .filter(({ node, box }) => {
+        const fill = (node.getAttribute('fill') || '').toLowerCase();
+        return box && fill === '#52606d'
+          && box.x > 180 && box.x < 320
+          && box.y > 94 && box.y < 126
+          && box.width > 3 && box.height < 4;
+      });
+    const rows = [
+      arrows.filter(item => item.box.y < 105).sort((a, b) => a.box.x - b.box.x),
+      arrows.filter(item => item.box.y >= 105 && item.box.y < 117).sort((a, b) => a.box.x - b.box.x),
+      arrows.filter(item => item.box.y >= 117).sort((a, b) => a.box.x - b.box.x)
+    ];
+    const windows = [
+      [[760, 1180], [1760, 2180], [2760, 3180], [3760, 4250]],
+      [[760, 1180], [1760, 2180], [2760, 3200]],
+      [[760, 1350]]
+    ];
+    rows.forEach((row, rowIndex) => row.forEach((item, arrowIndex) => {
+      const window = windows[rowIndex][arrowIndex];
+      if (window) makeArrowSequence(item.node, COLORS.training, [window], '#b8cad7');
+    }));
   };
 
   const cleanHarnessCode = svg => {
@@ -364,16 +585,36 @@
       const stroke = (node.getAttribute('stroke') || '').toLowerCase();
       return fill === '#93cfc6' || stroke === '#93cfc6';
     });
+    const stateWindows = HARNESS_ROUNDS.map(round => round.state);
     const windowsByPath = [
-      [[120, 1150], [5450, 7200]],
-      [[1350, 2350], [3000, 4000], [4550, 5650]],
-      [[1350, 2350]], [[3000, 4000]], [[4550, 5650]], [],
-      [[1350, 2350]], [[3000, 4000]]
+      [],
+      stateWindows,
+      [stateWindows[0]], [stateWindows[1]], [stateWindows[2]], [],
+      [stateWindows[0]], [stateWindows[1]]
     ];
+    const outerPath = paths[0];
+    if (outerPath) {
+      if (outerPath.hasAttribute('fill')) outerPath.setAttribute('fill', '#93cfc6');
+      if (outerPath.hasAttribute('stroke')) outerPath.setAttribute('stroke', '#93cfc6');
+      outerPath.setAttribute('opacity', '.72');
+      outerPath.style.filter = 'none';
+    }
     paths.forEach((node, index) => {
       const windows = windowsByPath[index] || [];
       if (windows.length) makeArrowSequence(node, COLORS.harness, windows);
     });
+    const texts = textItems(svg);
+    const turns = ['Turn 1', 'Turn 2', 'Turn 3'].map(label => texts.find(item => item.text === label && item.x < 40)?.node);
+    const vlm = texts.find(item => item.text === 'VLM' && item.y < 31)?.node;
+    makeHarnessFeedbackRoutes(svg, outerPath, turns, vlm);
+    const nextTurnArrow = [...svg.querySelectorAll('path')]
+      .map(node => ({ node, box: rootBounds(svg, node) }))
+      .find(({ box }) => box && box.x > 95 && box.x < 110 && box.y > 20 && box.y < 35 && box.width > 45)?.node;
+    if (nextTurnArrow) {
+      nextTurnArrow.setAttribute('fill', '#aeb9bf');
+      makeArrowSequence(nextTurnArrow, COLORS.harness,
+        HARNESS_ROUNDS.map(round => [round.code[0], round.next[1]]), '#aeb9bf');
+    }
   };
 
   const groupGlyphRun = (textNode, glyphGroups, color) => {
@@ -389,7 +630,8 @@
       group.append(current);
       current = next;
     }
-    group.querySelectorAll('text, use').forEach(glyph => glyph.setAttribute('fill', color));
+    group.setAttribute('fill', color);
+    group.querySelectorAll('text, use').forEach(glyph => glyph.removeAttribute('fill'));
     return group;
   };
 
@@ -397,33 +639,60 @@
     const texts = textItems(svg);
     const exact = (label, test = () => true) => texts.find(item => item.text === label && test(item));
     const state = texts.filter(item => /^(regions|masks · scene|evidence)$/.test(item.text) && item.x > 125);
-    makeAnimation(exact('Turn 1', i => i.x < 40)?.node, COLORS.harness, 120, 1150);
-    state.filter(i => i.y < 88).forEach(i => makeAnimation(i.node, COLORS.harness, 1350, 2350));
-    makeAnimation(exact('Turn 2', i => i.x < 40)?.node, COLORS.harness, 2700, 3700);
-    state.filter(i => i.y >= 88 && i.y < 122).forEach(i => makeAnimation(i.node, COLORS.harness, 3000, 4000));
-    makeAnimation(exact('Turn 3', i => i.x < 40)?.node, COLORS.harness, 4300, 5300);
-    state.filter(i => i.y >= 122).forEach(i => makeAnimation(i.node, COLORS.harness, 4550, 5650));
-    makeAnimation(exact('VLM', i => i.y < 31)?.node, COLORS.harness, 6000, 6900);
-    makeAnimation(exact('code', i => i.y < 31)?.node, COLORS.harness, 6260, 7160);
+    makeAnimation(exact('Turn 1', i => i.x < 40)?.node, COLORS.harness, ...HARNESS_ROUNDS[0].turn);
+    state.filter(i => i.y < 88).forEach(i => makeAnimation(i.node, COLORS.harness, ...HARNESS_ROUNDS[0].state));
+    makeAnimation(exact('Turn 2', i => i.x < 40)?.node, COLORS.harness, ...HARNESS_ROUNDS[1].turn);
+    state.filter(i => i.y >= 88 && i.y < 122).forEach(i => makeAnimation(i.node, COLORS.harness, ...HARNESS_ROUNDS[1].state));
+    makeAnimation(exact('Turn 3', i => i.x < 40)?.node, COLORS.harness, ...HARNESS_ROUNDS[2].turn);
+    state.filter(i => i.y >= 122).forEach(i => makeAnimation(i.node, COLORS.harness, ...HARNESS_ROUNDS[2].state));
+    makeTextSequence(exact('Inspect Feedback')?.node, COLORS.harness, HARNESS_ROUNDS.map(round => round.feedback));
+    makeTextSequence(exact('VLM', i => i.y < 31)?.node, COLORS.harness, HARNESS_ROUNDS.map(round => round.vlm));
+    makeTextSequence(exact('code', i => i.y < 31)?.node, COLORS.harness, HARNESS_ROUNDS.map(round => round.code));
     texts
       .filter(item => /^(next|turn|next turn)$/.test(item.text) && item.y < 31)
-      .forEach(item => makeAnimation(item.node, COLORS.harness, 6520, 7420));
+      .forEach(item => makeTextSequence(item.node, COLORS.harness, HARNESS_ROUNDS.map(round => round.next)));
   };
 
   const animateTraining = svg => {
     const texts = textItems(svg);
     const tokens = texts.filter(item => /^(code|feedback|answer)$/.test(item.text) && item.x > 180 && item.x < 300 && item.y > 82 && item.y < 128);
-    const ordered = [
-      ...tokens.filter(i => i.y < 99).sort((a, b) => a.x - b.x),
-      ...tokens.filter(i => i.y >= 99 && i.y < 112).sort((a, b) => a.x - b.x),
-      ...tokens.filter(i => i.y >= 112).sort((a, b) => a.x - b.x)
+    const rows = [
+      tokens.filter(item => item.y < 99).sort((a, b) => a.x - b.x),
+      tokens.filter(item => item.y >= 99 && item.y < 112).sort((a, b) => a.x - b.x),
+      tokens.filter(item => item.y >= 112).sort((a, b) => a.x - b.x)
     ];
-    ordered.forEach((item, index) => {
-      const start = 150 + index * 700;
-      makeBubbleAnimation(item.node, COLORS.training, start, start + 610);
+    const columnWindows = [[150, 950], [1150, 1950], [2150, 2950], [3150, 3950]];
+    rows.forEach(row => row.forEach((item, column) => {
+      const [start, end] = columnWindows[column];
+      makeBubbleAnimation(item.node, COLORS.training, start, end);
+    }));
+    animateTrainingArrows(svg);
+
+    const rewardWindows = [[4250, 5900], [3200, 5900], [1350, 5900]];
+    trainingRewardTargets(svg).forEach((target, index) => {
+      makeRewardAnimation(target, COLORS.training, ...rewardWindows[index]);
     });
-    makeAnimation(texts.find(item => item.text === 'Verifier')?.node, COLORS.training, 5750, 6400, 'text', true);
-    makeAnimation(texts.find(item => item.text === 'policy update')?.node, COLORS.training, 6500, 7600, 'text', true);
+
+    const verifier = texts.find(item => item.text === 'Verifier')?.node;
+    if (verifier) {
+      verifier.setAttribute('fill', '#243b49');
+      verifier.setAttribute('opacity', '1');
+      verifier.style.filter = 'none';
+    }
+    makeAnimation(texts.find(item => item.text === 'policy update')?.node, COLORS.training, 6200, 7800, 'text', true);
+  };
+
+  const animateTransferArrows = (svg, actionWindows) => {
+    const arrows = [...svg.querySelectorAll('path')]
+      .map(node => ({ node, box: rootBounds(svg, node) }))
+      .filter(({ node, box }) => box
+        && (node.getAttribute('fill') || '').toLowerCase() === '#b18130'
+        && box.x > 370 && box.x < 470
+        && box.y > 45 && box.y < 70
+        && box.width > 6 && box.height < 6)
+      .sort((a, b) => a.box.x - b.box.x)
+      .slice(0, actionWindows.length);
+    arrows.forEach((item, index) => makeArrowSequence(item.node, COLORS.transfer, [actionWindows[index]], '#aeb9bf'));
   };
 
   const animateTransfer = svg => {
@@ -442,6 +711,7 @@
     const actionWindows = [[1100, 2200], [3150, 4250]];
     images.forEach((item, index) => makeAnimation(item?.node, COLORS.transfer, ...observationWindows[index], 'image'));
     topActionRuns.forEach((item, index) => makeAnimation(item, COLORS.transfer, ...actionWindows[index], 'action'));
+    animateTransferArrows(svg, actionWindows);
     makeBubbleSequence(bottomObservationRun, COLORS.training, observationWindows);
     makeBubbleSequence(bottomActionRun, COLORS.transfer, actionWindows);
     makeBubbleSequence(bottomCompute?.node, '#078c82', [[650, 1550], [2550, 3550], [4600, 5600]]);
@@ -449,25 +719,22 @@
     makePulseSequence(bottomFeedback?.node, '#078c82', [[2050, 3000], [4100, 5050]]);
   };
 
-  const updateArrows = currentTime => arrowSequences.forEach(({ node, color, softColor, windows, hasFill, hasStroke }) => {
+  const updateArrows = elapsed => arrowSequences.forEach(({ node, color, softColor, windows, hasFill, hasStroke, timeline }) => {
+    const currentTime = timelineTime(elapsed, timeline);
     const activeWindow = windows.find(([start, end]) => currentTime >= start && currentTime <= end);
     const active = Boolean(activeWindow);
     if (hasFill) node.setAttribute('fill', active ? color : softColor);
     if (hasStroke) node.setAttribute('stroke', active ? color : softColor);
     node.setAttribute('opacity', active ? '1' : '.72');
-    if (active) {
-      const pulse = .78 + Math.sin(((currentTime - activeWindow[0]) / 520) * Math.PI * 2) * .22;
-      node.style.filter = `brightness(${1.08 + pulse * .08}) drop-shadow(0 0 ${1.1 + pulse * .9}px ${color})`;
-    } else {
-      node.style.filter = 'none';
-    }
+    node.style.filter = active ? `brightness(1.14) drop-shadow(0 0 1.7px ${color})` : 'none';
   });
 
-  const setTime = (section, currentTime) => {
-    const time = ((currentTime % DURATION) + DURATION) % DURATION;
-    animations.forEach(animation => { animation.currentTime = time; });
-    updateArrows(time);
-    section.dataset.motionTime = String(Math.round(time));
+  const setTime = (section, elapsed) => {
+    animations.forEach(({ animation, timeline }) => {
+      animation.currentTime = timelineTime(elapsed, timeline);
+    });
+    updateArrows(elapsed);
+    section.dataset.motionTime = String(Math.round(elapsed));
   };
 
   const initialize = async () => {
@@ -479,9 +746,12 @@
     cleanHarnessCode(svg);
     fitHarnessStateColumn(svg);
     softenHarnessTeal(svg);
+    activeTimeline = 'harness';
     animateHarness(svg);
     animateHarnessArrows(svg);
+    activeTimeline = 'training';
     animateTraining(svg);
+    activeTimeline = 'transfer';
     animateTransfer(svg);
 
     const requestedTime = Number(params.get('figureMotionTime'));
@@ -503,7 +773,7 @@
     }
     const tick = now => {
       if (visible) {
-        currentTime = (currentTime + Math.min(80, now - lastFrame)) % DURATION;
+        currentTime += Math.min(80, now - lastFrame);
         setTime(section, currentTime);
       }
       lastFrame = now;

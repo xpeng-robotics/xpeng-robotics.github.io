@@ -14,6 +14,7 @@
   overflow: hidden;
   isolation: isolate;
 }
+.case-explorer > * { min-width: 0; max-width: 100%; }
 .case-explorer button { cursor: pointer; font: inherit; }
 .case-explorer button:disabled { opacity: .3; cursor: default; }
 .case-explorer button:focus-visible,
@@ -200,7 +201,9 @@
   min-height: 0;
   overflow-y: auto;
   overflow-x: hidden;
-  overscroll-behavior: contain;
+  /* Let wheel scrolling chain back to the page at the panel's top/bottom. */
+  overscroll-behavior-x: contain;
+  overscroll-behavior-y: auto;
   scrollbar-gutter: stable;
   scrollbar-color: #b8cdd3 #f3f7f8;
   scrollbar-width: thin;
@@ -384,7 +387,7 @@
 @media (max-width: 1000px) {
   .ce-tabs { grid-template-columns: repeat(8, minmax(0, 1fr)); }
   .ce-tab[aria-selected="true"] { grid-column: span 2; }
-  .ce-workbench { grid-template-columns: 1fr 1.15fr; min-height: 0; overflow: auto; overscroll-behavior: contain; scrollbar-color: #b8cdd3 #f3f7f8; scrollbar-width: thin; }
+  .ce-workbench { grid-template-columns: 1fr 1.15fr; min-height: 0; overflow: auto; overscroll-behavior-x: contain; overscroll-behavior-y: auto; scrollbar-color: #b8cdd3 #f3f7f8; scrollbar-width: thin; }
   .ce-panel { min-height: auto; overflow: visible; scrollbar-gutter: auto; }
   .ce-input-panel { overflow: visible; }
   .ce-input-panel .ce-panel-body { height: auto; grid-template-rows: 340px auto; overflow: visible; }
@@ -397,16 +400,53 @@
   .ce-timeline { padding-bottom: 8px; }
 }
 @media (max-width: 650px) {
-  .case-explorer { height: calc(100dvh - 24px); min-height: 560px; border-radius: 10px; }
-  .ce-tabs { grid-template-columns: repeat(4, minmax(0, 1fr)); padding: 8px; gap: 6px; }
-  .ce-tab { min-width: 0; height: 48px; padding: 7px 6px; gap: 7px; }
-  .ce-tab[aria-selected="true"] { grid-column: span 2; height: 54px; padding-inline: 9px; }
+  .case-explorer {
+    height: auto;
+    min-height: 0;
+    grid-template-rows: auto;
+    border-radius: 10px;
+  }
+  .ce-tabs {
+    display: flex;
+    width: 100%;
+    max-width: 100%;
+    padding: 8px;
+    gap: 6px;
+    overflow-x: auto;
+    overflow-y: hidden;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x proximity;
+    scrollbar-width: thin;
+    scrollbar-color: #b8cdd3 #f3f7f8;
+  }
+  .ce-tab {
+    flex: 0 0 112px;
+    width: 112px;
+    min-width: 112px;
+    height: 48px;
+    padding: 7px 8px;
+    gap: 7px;
+    scroll-snap-align: start;
+  }
+  .ce-tab[aria-selected="true"] {
+    flex-basis: min(228px, calc(100vw - 66px));
+    width: min(228px, calc(100vw - 66px));
+    min-width: min(228px, calc(100vw - 66px));
+    height: 54px;
+    padding-inline: 9px;
+  }
   .ce-toolbar { display: grid; grid-template-columns: 1fr 40px 40px 44px; gap: 10px; padding: 16px; }
   .ce-play { min-width: 105px; width: fit-content; grid-row: 1; }
   .ce-control, .ce-speed { grid-row: 1; }
   .ce-progress-wrap { grid-row: 2; grid-column: 1 / -1; padding: 5px 0 0; }
   .ce-progress-labels { font-size: 14px; }
-  .ce-workbench { display: block; }
+  .ce-workbench {
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    overflow: visible;
+  }
   .ce-panel + .ce-panel { border-left: 0; border-top: 1px solid var(--ce-border); }
   .ce-panel-header { min-height: 56px; margin-inline: 19px; }
   .ce-panel-body { padding: 20px 19px 24px; }
