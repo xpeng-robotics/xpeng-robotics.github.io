@@ -1,0 +1,9 @@
+/* Resource placeholders and shared syntax colors for the paper palette. */
+.hero-actions .resource-soon { position: relative; line-height: inherit; cursor: default; overflow: visible; }
+.resource-tooltip { position: absolute; left: 50%; bottom: calc(100% + 10px); transform: translate(-50%, 4px); z-index: 25; padding: 8px 12px; background: white; color: #365a70; border: 1px solid #c6d9e3; border-radius: 5px; box-shadow: 0 4px 14px #27495d12; font: 500 13px/1.4 'Source Sans 3', system-ui, sans-serif; white-space: nowrap; opacity: 0; visibility: hidden; pointer-events: none; transition: opacity .15s, transform .15s, visibility .15s; }
+.resource-tooltip::after { content: ''; position: absolute; left: calc(50% - 4px); bottom: -5px; width: 8px; height: 8px; background: white; border-right: 1px solid #c6d9e3; border-bottom: 1px solid #c6d9e3; transform: rotate(45deg); }
+.resource-soon:hover .resource-tooltip, .resource-soon:focus .resource-tooltip { opacity: 1; visibility: visible; transform: translate(-50%, 0); }
+.syntax-call { color: #007f78; }
+.syntax-string { color: #a15327; }
+.syntax-number { color: #805597; }
+.syntax-comment { color: #718695; font-style: italic; }

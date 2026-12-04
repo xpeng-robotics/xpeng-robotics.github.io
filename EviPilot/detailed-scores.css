@@ -1,0 +1,39 @@
+#detailed-scores{margin-top:18px;border:1px solid #d8e3e8;border-radius:12px;background:#fff;padding:21px 24px 18px;--ds-border:#d8e3e8;--ds-muted:#607b8a}
+.ds-heading{display:flex;justify-content:space-between;align-items:center;gap:24px;margin-bottom:14px}
+.ds-eyebrow{font:10px/1.5 'IBM Plex Mono',monospace;color:#347fb9;letter-spacing:.1em}
+.ds-heading h3{font-size:24px;color:#193746;font-weight:650;letter-spacing:-.025em;margin:3px 0 0}
+.ds-tabs{display:flex;gap:4px;padding:4px;border:1px solid #d8e3e8;border-radius:7px;background:#f3f7f9;flex-shrink:0}
+.ds-tabs button,.ds-filters button{font:13px/1.5 'Source Sans 3',system-ui,sans-serif;cursor:pointer;border:0;background:transparent;color:#607b8a;padding:7px 12px;border-radius:4px;transition:background .16s,color .16s}
+.ds-tabs button[aria-selected=true]{background:#e3f0f8;color:#27688f}
+.ds-tabs button:hover,.ds-filters button:hover{color:#193746;background:#eaf3f7}
+.ds-tabs button:focus-visible,.ds-filters button:focus-visible,.ds-scroll:focus-visible{outline:2px solid #008f87;outline-offset:4px}
+.ds-options{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:10px}
+.ds-filters{display:flex;gap:5px;flex-wrap:wrap}.ds-filters[hidden]{display:none}
+.ds-filters button{padding:5px 9px;border:1px solid #d8e3e8}
+.ds-filters button[aria-pressed=true]{background:#e6f4f0;border-color:#94c8bd;color:#007d74}
+.ds-unit{font-size:13px;line-height:1.6;color:#607b8a;margin:0}
+.ds-scroll{overflow-x:auto;border:1px solid var(--ds-border);border-radius:9px;scrollbar-width:thin;scrollbar-color:#b1c8d5 #f4f8fa;background:#ffffff}
+.ds-table{width:100%;min-width:850px;border-collapse:separate;border-spacing:0;font-size:14px;color:#304d5e;font-variant-numeric:tabular-nums}
+.ds-table.ds-wide{min-width:1490px}
+.ds-table th,.ds-table td{padding:9px 12px;text-align:right;white-space:nowrap;border-bottom:1px solid #e3ebf0;font-weight:400}
+.ds-table thead th{background:#edf4f8;font-size:12px;font-weight:600;color:#294d62;vertical-align:middle;padding-block:11px}
+.ds-table thead th>span{display:block;font-size:12px;line-height:1.5;color:#64808f;margin-top:4px;white-space:normal}
+.ds-table .ds-model{position:sticky;left:0;text-align:left;background:#ffffff;min-width:240px;border-right:1px solid #d8e3e8;z-index:1}
+.ds-table thead .ds-model{background:#edf4f8;color:#193746;z-index:2}
+.ds-model strong{display:block;font-size:13px;font-weight:500;line-height:1.35}
+.ds-model>span{display:block;font-size:11px;color:#6b8290;margin-top:1px;line-height:1.35}
+.ds-table tbody tr:hover td,.ds-table tbody tr:hover .ds-model{background:#f2f7fa}
+.ds-table tbody tr.ds-ours td,.ds-table tbody tr.ds-ours .ds-model{background:#e7f2f9;color:#246d9f;font-weight:650;border-bottom-color:#b8d5e8;border-top:1px solid #b8d5e8}
+.ds-table .ds-ours .ds-model strong{font-weight:750;color:#1e638f}
+.ds-table .ds-ours .ds-model>span{color:#537e97}
+.ds-table .ds-overall{background:#f2f7fa;color:#244b63;font-weight:600}
+.ds-table tbody:last-child tr:last-child td,.ds-table tbody:last-child tr:last-child th{border-bottom:0}
+.ds-separator th{background:#fbf6e9;text-align:left;white-space:normal;font-size:12px;color:#84651e;border-top:1px dashed #d8c69a;padding:10px 12px}
+.ds-additional td,.ds-additional .ds-model{background:#fffdf8}
+.ds-source{display:flex;align-items:flex-start;justify-content:space-between;gap:24px;margin-top:9px;color:#607b8a;font-size:11px;line-height:1.5}
+.ds-source a{color:#347fb9;white-space:nowrap}.ds-source a:hover{text-decoration:underline}
+.ds-source>div{display:flex;gap:20px;flex-wrap:wrap}
+.ds-sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap}
+@media(max-width:900px){.ds-heading{align-items:flex-start}.ds-table th,.ds-table td{padding:14px}.ds-table .ds-model{min-width:210px}.ds-source{flex-direction:column;gap:10px}}
+@media(max-width:650px){#detailed-scores{margin-top:16px;padding:18px 14px 15px}.ds-heading{flex-direction:column;gap:12px}.ds-heading h3{font-size:24px}.ds-tabs{width:100%}.ds-tabs button{flex:1}.ds-options{gap:10px}.ds-filters{gap:5px}.ds-filters button{font-size:13px;padding:6px 8px}.ds-table .ds-model{min-width:185px;max-width:185px;white-space:normal}.ds-model strong{overflow-wrap:anywhere}.ds-table{min-width:810px}.ds-table.ds-wide{min-width:1400px}.ds-source>div{gap:10px 16px}}
+@media(prefers-reduced-motion:reduce){#detailed-scores *{transition:none!important}}
