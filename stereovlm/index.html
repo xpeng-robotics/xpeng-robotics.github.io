@@ -4,145 +4,790 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="description" content="StereoVLM: learning transferable metric 3D spatial representations from calibrated binocular observations.">
-  <meta name="theme-color" content="#f5f2ea">
+  <meta name="theme-color" content="#ffffff">
+  <meta property="og:title" content="StereoVLM — Binocular Vision-Language Models for Metric 3D Spatial Reasoning">
+  <meta property="og:description" content="Calibrated stereo grounds metric 3D reasoning, improves OOD depth generalization, and transfers to robotic manipulation.">
+  <meta property="og:image" content="assets/stereovlm-project-page-poster.jpg">
   <title>StereoVLM — Binocular Vision-Language Models for Metric 3D Spatial Reasoning</title>
   <link rel="icon" type="image/svg+xml" href="assets/favicon.svg?v=bc7b3919f07a">
-  <link rel="preload" href="assets/chakra-bold.ttf" as="font" type="font/ttf" crossorigin>
   <script>try{document.documentElement.dataset.theme=localStorage.getItem('stereovlm-theme')==='dark'?'dark':'light'}catch(e){}</script>
-  <link rel="stylesheet" href="styles.css?v=1920f8fb84f3">
-  <link rel="stylesheet" href="project.css?v=3da33c6b7a16">
+  <link rel="stylesheet" href="styles.css?v=xpeng-20261211">
+  <link rel="stylesheet" href="project.css?v=bench-editorial-v18">
   <script src="assets/table-point-cloud.js?v=20261103-table-focus" defer></script>
   <script src="geometry.js?v=d62b6ba643ae" defer></script>
-  <script src="assets/depth-gallery-data.js" defer></script>
-  <script src="app.js?v=f1381ad9c6cd" defer></script>
+  <script src="app.js?v=bench-editorial-v3" defer></script>
   <script src="article.js?v=8133b32f2258" defer></script>
-<style>
-.response-chart{max-width:900px;margin:26px auto 0;padding:0 12px;color:var(--ink)}
-.response-head{display:flex;align-items:center;justify-content:space-between;gap:14px;border-bottom:1px solid var(--line);padding:0 0 13px}
-.response-head strong{font:600 16px/1.4 var(--body)}.response-head span{font:14px var(--body);display:flex;gap:8px;align-items:center;color:var(--muted)}
-.response-head span:before{content:"";width:22px;border-top:2px dashed currentColor}
-.response-panels{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:32px;margin-top:20px}
-.response-panel h4{display:flex;align-items:center;gap:9px;margin:0 0 4px;font:600 19px/1.5 var(--body)}
-.response-panel h4:before{content:"";width:16px;height:3px;background:var(--series)}
-.response-panel.droid{--series:#306da2}.response-panel.iron{--series:#a65620}
-[data-theme=dark] .response-panel.droid{--series:#8dc8fa}[data-theme=dark] .response-panel.iron{--series:#ffb078}
-.response-chart svg{width:100%;height:auto}.response-chart text{font:13px var(--body);fill:var(--muted)}
-.response-chart .grid{stroke:var(--line);stroke-width:.8}
-.response-chart .band{fill:var(--series);opacity:.20}
-.response-chart .ideal{stroke:var(--muted);stroke-dasharray:4 4;stroke-width:1.5}
-.response-chart .curve{fill:none;stroke:var(--series);stroke-width:2.6}
-.response-chart circle{fill:var(--series);stroke:var(--bg);stroke-width:1}
-.response-x{text-align:center;font:14px/1.5 var(--body);color:var(--muted)}
-@media(max-width:700px){.response-chart{padding:0}.response-panels{grid-template-columns:1fr;gap:17px}.response-panel+.response-panel{border-top:1px solid var(--line);padding-top:16px}.response-panel h4{font-size:17px}.response-chart text{font-size:14px}}
-</style>
+  <link rel="stylesheet" href="assets/paired-depth/viewer.css?v=aligned-pairs">
+  <script defer src="assets/paired-depth/viewer.js?v=inline-pairs"></script>
+  <link rel="stylesheet" href="assets/gripper-cloud/style.css?v=text-pager">
+  <script defer src="assets/gripper-cloud/gripper.js"></script>
+  <script defer src="assets/gripper-cloud/more/clouds.js"></script>
+  <script defer src="assets/gripper-cloud/viewer.js?v=book-cover-fit"></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
-  <header class="site-header"><div class="nav-inner">
-    <div class="brand-line"><a href="https://xpeng-robotics.github.io/#research" target="_blank" rel="noopener">XPENG ROBOTICS</a><span>/</span><a class="project-home" href="#top" aria-label="StereoVLM home"><img class="logo-light" src="assets/logo-symbol.svg?v=20261030-teaser-icon-v1" width="24" height="22" alt=""><img class="logo-dark" src="assets/logo-symbol-dark.svg" width="24" height="22" alt="">STEREOVLM</a></div>
-    <div class="header-actions"><a class="paper-link" href="https://arxiv.org/abs/2611.27915" target="_blank" rel="noopener">Paper ↗</a><button class="theme-toggle" id="theme-toggle" type="button" aria-label="Switch to dark theme" aria-pressed="false"><span class="theme-sun" aria-hidden="true">☀</span><span class="theme-moon" aria-hidden="true">☾</span></button></div>
-  </div></header>
-  <nav class="chapter-nav" aria-label="Article contents"><details class="chapter-menu"><summary><span class="contents-current">Contents</span><span aria-hidden="true">⌄</span></summary><div class="chapter-links"><a href="#overview">Abstract</a><a href="#benchmark">Stereo3D-Bench</a><a href="#method">Method</a><a href="#results">Results</a><a href="#qualitative">Visualizations</a><a href="#evidence">Ablations</a><a href="#transfer">Transfer</a><a href="#citation">Citation</a></div></details></nav>
-  <main id="main">
-<header class="hero paper-hero" id="top" aria-labelledby="hero-title"><div class="hero-inner">
-<h1 id="hero-title"><span class="paper-name">StereoVLM:</span> Binocular Vision-Language Models<br class="title-break"> for Metric 3D Spatial Reasoning</h1>
-<div class="paper-authors" aria-label="Authors"><span>Chi Yan<sup>1,2,*</sup></span><span>Guoyang Zhao<sup>2,*</sup></span><span>Wentao Yuan<sup>2</sup></span><span>Yixiao Ge<sup>2</sup></span><span>Yanning Zhou<sup>2,†</sup></span><span>Dan Xu<sup>1,†</sup></span></div>
-<div class="paper-affiliations"><span><sup>1</sup> The Hong Kong University of Science and Technology (HKUST)</span><span><sup>2</sup> XPENG Robotics</span></div>
-<p class="paper-author-notes"><span><sup>*</sup> Equal contribution.</span><span><sup>†</sup> Corresponding authors.</span></p>
-<div class="hero-links"><a class="primary-resource" href="https://arxiv.org/abs/2611.27915" target="_blank" rel="noopener">Paper ↗</a><a class="resource-placeholder" role="link" aria-disabled="true" data-resource="code">Code ↗</a><a class="resource-placeholder" role="link" aria-disabled="true" data-resource="models">Models ↗</a><a href="#benchmark">Stereo3D-Bench</a><a href="#citation">BibTeX</a></div>
-</div></header>
-<div class="figure-block" id="teaser-figure"><figure class="paper-figure"><a href="assets/teaser.pdf?v=01ca727d2a" target="_blank" rel="noopener" aria-label="Open high-resolution StereoVLM overview PDF"><img data-theme-figure="light" src="assets/teaser.webp?v=223f4053fb" width="3200" height="1266" loading="eager" alt="StereoVLM overview: monocular scale ambiguity, language-grounded stereo geometry, and Stereo3D-Bench"><img data-theme-figure="dark" src="assets/teaser-dark.svg?v=00b7d94ad00e" width="3200" height="1266" loading="eager" alt="StereoVLM overview: monocular scale ambiguity, language-grounded stereo geometry, and Stereo3D-Bench"></a></figure><p class="figure-caption"><strong>From binocular geometry to spatial understanding and action.</strong> Calibrated stereo grounds metric 3D reasoning, improves depth generalization, and transfers to spatial reasoning and robotic control.</p></div>
-<section class="article-section abstract-section" id="overview"><div class="reading"><h2 class="paper-section-title">Abstract</h2><p>Vision-language models exhibit strong semantic understanding but remain limited in metric 3D spatial reasoning. We introduce <strong>StereoVLM</strong>, a geometry-aware binocular vision-language model that learns from calibrated stereo observations through hierarchical supervision, spanning cross-view correspondence and disparity, calibration-conditioned metric depth, and semantic spatial reasoning. We also introduce <strong>Stereo3D-Bench</strong>, which evaluates eight tasks from point-level geometry to object-level spatial reasoning.</p><p>StereoVLM-8B achieves <strong>95.17% depth accuracy (δ₁)</strong> and a <strong>66.98 object-level average</strong>. Disparity supervision improves depth generalization to unseen environments, while controlled interventions verify the importance of valid cross-view geometry. Stereo instruction tuning further yields average gains of <strong>3.54 points</strong> across five spatial benchmarks and <strong>4.3 percentage points</strong> in RoboCasa manipulation success.</p></div></section>
-<section class="article-section contributions-section" id="contributions" aria-labelledby="contributions-title">
-<div class="reading"><h2 class="paper-section-title" id="contributions-title">Key contributions</h2>
-<div class="contribution-grid">
-<article class="contribution-item">
-<h3>Disparity generalizes better than depth</h3>
-<p>Under matched geometry-only training, disparity supervision generalizes better to unseen scenes than direct depth supervision.</p>
-<div class="contribution-result"><strong>+29.03 <span>pp</span></strong><span>Depth δ₁ on unseen scenes · 45.89% → 74.92%</span></div>
-<a href="#evidence" class="contribution-link">Generalization study <span aria-hidden="true">↗</span></a>
-</article>
-<article class="contribution-item">
-<h3>From binocular geometry to spatial reasoning</h3>
-<p>StereoVLM-8B outperforms GPT-6 Astra across five object-level tasks on Stereo3D-Bench through binocular 3D reasoning.</p>
-<div class="contribution-result"><strong>+19.37 <span>pp</span></strong><span>Object-level average · 47.61 → 66.98</span></div>
-<a href="#results" class="contribution-link">Stereo3D-Bench results <span aria-hidden="true">↗</span></a>
-</article>
-<article class="contribution-item">
-<h3>A stronger binocular backbone for VLA</h3>
-<p>Stereo instruction tuning improves RoboCasa manipulation under the same GR00T architecture and stereo-input setting.</p>
-<div class="contribution-result"><strong>+4.3 <span>pp</span></strong><span>Manipulation success · 38.1% → 42.4%</span></div>
-<a href="#transfer" class="contribution-link">Spatial and policy transfer <span aria-hidden="true">↗</span></a>
-</article>
-</div></div></section>
-<section class="article-section" id="benchmark"><div class="reading"><div class="benchmark-heading"><h2 class="paper-section-title">Stereo3D-Bench</h2><div class="benchmark-facts" aria-label="Benchmark scope"><span><strong>8</strong> tasks</span><span><strong>3</strong> levels</span><span><strong>94,546</strong> QA instances</span></div></div><p>The main split spans DROID, Xperience-10M, FSD, and RoboCasa. An additional in-house split evaluates geometric generalization to unseen environments.</p></div><div class="figure-block"><figure class="paper-figure"><a href="assets/benchmark.pdf?v=20261030-d2bc554c" target="_blank" rel="noopener" aria-label="Open full benchmark construction figure"><img data-theme-figure="light" src="assets/benchmark.webp?v=20261030-d2bc554c" width="3200" height="1758" loading="eager" alt="Stereo3D-Bench construction from four data sources and examples across three task levels"><img data-theme-figure="dark" src="assets/benchmark-dark.svg?v=08f16961e59e" width="3200" height="1758" loading="eager" alt="Stereo3D-Bench construction from four data sources and examples across three task levels"></a></figure><p class="figure-caption"><strong>Construction and task hierarchy of Stereo3D-Bench.</strong> <span class="caption-detail">(a) The main split is constructed from four stereo data sources. Independently selected point- and object-level subsets contain 2,017 and 1,556 stereo pairs, respectively, yielding 94,546 question–answer instances. (b) Representative queries and answer formats for eight tasks spanning point-level geometry, object-level geometry, and object-level spatial reasoning.</span></p></div>
-    <details class="paper-details"><summary>Explore benchmark examples <span aria-hidden="true">+</span></summary><div class="details-content"><h3>01 · Binocular observations and reference geometry</h3><div class="figure-block"><figure class="geometry-stage breakout" aria-label="A real stereo observation and its calibrated 3D point cloud">
-    <div class="stage-top"><span><i class="live-dot"></i> From binocular observations to spatial understanding</span><span class="stage-source">DROID · dataset reference</span></div>
-    <div class="stage-content">
-      <div class="camera-inputs"><div class="camera-caption"><span>Binocular observations</span><span>I<sub>L</sub>, I<sub>R</sub></span></div><figure class="camera-frame stereo-padding-crop"><img src="assets/reasoning-left.jpg" width="800" height="320" alt="Left DROID observation of a checkered tabletop with a toaster and pot" fetchpriority="high"><figcaption><i></i>LEFT VIEW</figcaption></figure><figure class="camera-frame right-camera stereo-padding-crop"><img src="assets/reasoning-right.jpg" width="800" height="320" alt="Right DROID observation of the same tabletop" fetchpriority="high"><figcaption><i></i>RIGHT VIEW</figcaption></figure></div>
-      <div class="geometry-bridge" aria-hidden="true"><div></div><span>→</span><div></div></div>
-      <div class="depth-viewer"><div class="cloud-heading"><span>3D scene geometry</span><div class="cloud-colors" role="group" aria-label="Point cloud color"><button type="button" data-color="depth" aria-pressed="true">Depth</button><button type="button" data-color="rgb" aria-pressed="false">RGB</button></div></div><canvas id="depth-canvas" aria-label="Interactive calibrated point cloud. Drag to rotate or use the arrow keys." tabindex="0"></canvas><div class="cloud-footer"><span><i></i>Calibrated point cloud</span><button type="button" id="reset-view">Reset view <span>↺</span></button><span class="drag-hint">↔ drag to explore</span></div></div>
-    </div>
-    <div class="geometry-path"><span><i>01</i>Correspondence</span><b>→</b><span><i>02</i>Disparity</span><b>→</b><span><i>03</i>Metric depth</span><b>→</b><span><i>04</i>Spatial reasoning</span></div>
-  </figure><p class="figure-caption"><strong>Binocular evidence.</strong> DROID stereo observations and reconstructed 3D geometry. Drag to rotate, or switch between depth and RGB.</p></div><h3 id="point-qa-title">02 · Point-level geometry QA</h3><p class="qa-level-intro">Recover cross-view correspondence, disparity, and metric depth from queried image coordinates.</p><div class="figure-block"><div class="benchmark-explorer" id="point-qa"><div class="explorer-header"><span class="eyebrow">POINT-LEVEL GEOMETRY</span><span class="sample-tag">DROID · Real-world stereo</span></div><div class="demo-tabs" role="group" aria-label="Point-level geometry task"><button type="button" data-point-task="correspondence" aria-pressed="true">Correspondence</button><button type="button" data-point-task="disparity" aria-pressed="false">Disparity</button><button type="button" data-point-task="depth" aria-pressed="false">Metric depth</button></div><div class="example-pair"><div class="example-image stereo-padding-crop"><img src="assets/scene-left.webp" width="800" height="320" loading="eager" alt="DROID left observation with a queried geometric point"><svg viewBox="0 0 800 320" preserveAspectRatio="none" aria-hidden="true"><circle class="qa-point" cx="329" cy="243" r="6"/></svg><span class="view-label">LEFT IMAGE</span></div><div class="example-image stereo-padding-crop"><img src="assets/scene-right.webp" width="800" height="320" loading="eager" alt="DROID right observation with its reference correspondence"><svg viewBox="0 0 800 320" preserveAspectRatio="none" aria-hidden="true"><circle class="qa-point" cx="277.04051208496094" cy="243.0" r="6"/></svg><span class="view-label">RIGHT IMAGE</span></div></div><div class="example-qa" aria-live="polite"><div><span class="eyebrow">QUESTION</span><p id="point-question">For the highlighted point (329, 243) in the left image, where is the corresponding point in the right image?</p></div><div class="example-answer"><span class="eyebrow">REFERENCE ANSWER</span><strong id="point-answer">(277.04, 243.00)</strong><span id="point-unit">Right-image coordinates · pixels</span></div></div><p class="demo-disclaimer">Source: DROID · droid_val_ep000064_ext1_f000350.</p></div></div><h3>03 · Language-grounded object geometry QA</h3><p class="qa-level-intro">Use an object description to query correspondence, disparity, and depth at the object level.</p><div class="figure-block"><div class="benchmark-explorer"><div class="explorer-header"><span class="eyebrow">EXPLORE AN OBJECT-LEVEL EXAMPLE</span><span class="sample-tag">DROID · Real-world stereo</span></div><div class="demo-tabs" role="group" aria-label="Example task"><button type="button" data-demo="correspondence" aria-pressed="true">01 <span>Correspondence</span></button><button type="button" data-demo="disparity" aria-pressed="false">02 <span>Disparity</span></button><button type="button" data-demo="depth" aria-pressed="false">03 <span>Metric depth</span></button></div><div class="example-pair"><div class="example-image stereo-padding-crop"><img src="assets/droid-object-left.jpg" width="800" height="320" loading="eager" alt="Left DROID image with an orange plastic cup on a tabletop"><svg viewBox="0 0 800 320" preserveAspectRatio="none" aria-hidden="true"><rect x="397" y="180" width="64" height="76"/></svg><span class="view-label">LEFT IMAGE · QUERY OBJECT</span></div><div class="example-image stereo-padding-crop"><img src="assets/droid-object-right.jpg" width="800" height="320" loading="eager" alt="Right DROID image showing the matching orange plastic cup"><svg viewBox="0 0 800 320" preserveAspectRatio="none" aria-hidden="true"><rect x="301" y="180" width="64" height="76"/></svg><span class="view-label">RIGHT IMAGE · SAME OBJECT</span></div></div><div class="example-qa" aria-live="polite" aria-atomic="true"><div><span class="eyebrow">QUESTION</span><p id="demo-question">In the left stereo image, identify the orange plastic cup. Then locate the same physical object in the right stereo image and return its bounding box. Answer with the right-image bounding box only.</p></div><div class="example-answer"><span class="eyebrow">REFERENCE ANSWER</span><strong id="demo-answer">[301, 180, 365, 256]</strong><span id="demo-unit">Right-image bounding box · pixels</span></div></div><p class="demo-disclaimer">Source: DROID · ep031997_ext1_f000000.</p></div></div>
-    <h3 id="reasoning-qa-title">04 · Object-level spatial reasoning QA</h3><p class="qa-level-intro">Localize a language-referred object in 3D, or identify and ground the object required by a manipulation task.</p><div class="figure-block"><div class="benchmark-explorer" id="reasoning-qa"><div class="explorer-header"><span class="eyebrow">SPATIAL REASONING</span><span class="sample-tag">DROID · Real-world stereo</span></div><div class="demo-tabs reasoning-tabs" role="group" aria-label="Spatial reasoning task"><button type="button" data-reasoning-task="box" aria-pressed="true">3D object grounding</button><button type="button" data-reasoning-task="target" aria-pressed="false">Task-target grounding</button></div><div class="example-pair"><div class="example-image stereo-padding-crop"><img src="assets/reasoning-left.jpg" width="800" height="320" loading="eager" alt="DROID left scene with the reference 3D oriented bounding box projected onto the toaster"><svg viewBox="0 0 800 320" preserveAspectRatio="none" aria-hidden="true"><path class="reasoning-obb" d="M 474.447 159.086 L 478.279 112.978 M 474.447 159.086 L 491.272 170.322 M 474.447 159.086 L 418.831 168.474 M 478.279 112.978 L 496.914 120.084 M 478.279 112.978 L 418.506 119.995 M 491.272 170.322 L 496.914 120.084 M 491.272 170.322 L 430.797 181.508 M 496.914 120.084 L 431.496 128.466 M 418.831 168.474 L 418.506 119.995 M 418.831 168.474 L 430.797 181.508 M 418.506 119.995 L 431.496 128.466 M 430.797 181.508 L 431.496 128.466"/></svg><span class="view-label">LEFT IMAGE · 3D OBB</span></div><div class="example-image stereo-padding-crop"><img src="assets/reasoning-right.jpg" width="800" height="320" loading="eager" alt="DROID right scene with the same 3D oriented bounding box projected using stereo calibration"><svg viewBox="0 0 800 320" preserveAspectRatio="none" aria-hidden="true"><path class="reasoning-obb" d="M 442.326 159.086 L 443.769 112.978 M 442.326 159.086 L 455.896 170.322 M 442.326 159.086 L 384.699 168.474 M 443.769 112.978 L 458.618 120.084 M 443.769 112.978 L 381.663 119.995 M 455.896 170.322 L 458.618 120.084 M 455.896 170.322 L 392.966 181.508 M 458.618 120.084 L 390.306 128.466 M 384.699 168.474 L 381.663 119.995 M 384.699 168.474 L 392.966 181.508 M 381.663 119.995 L 390.306 128.466 M 392.966 181.508 L 390.306 128.466"/></svg><span class="view-label">RIGHT IMAGE · 3D OBB</span></div></div><div class="example-qa" aria-live="polite"><div><span class="eyebrow">QUESTION</span><p id="reasoning-question">Rectified-left camera calibration: fx=267, fy=267 pixels; baseline=0.120044 meters. The principal point is at the image center.
-Provide the 3D OBB for the silver toaster in the left stereo image. Answer with the 3D bounding box and object label only.</p></div><div class="example-answer"><span class="eyebrow">REFERENCE ANSWER · 3D BOX</span><strong id="reasoning-answer">Toaster</strong><span id="reasoning-center">Center (m): 0.185, -0.048, 0.888</span><span id="reasoning-size">Size (m): 0.222, 0.104, 0.175</span><details class="qa-full-answer"><summary>Full 3D annotation</summary><pre id="reasoning-full">[
-  {
-    &quot;bbox_3d&quot;: [
-      0.185009,
-      -0.047659,
-      0.887993,
-      0.222496,
-      0.104405,
-      0.174517,
-      2.986158,
-      -1.993758,
-      0.267478,
-      267.0,
-      0.0,
-      400.0,
-      0.0,
-      267.0,
-      160.0
-    ],
-    &quot;label&quot;: &quot;toaster&quot;
-  }
-]</pre></details></div></div><p class="demo-disclaimer">Source: DROID · ep048213_ext1_f000000.</p></div></div></div></details></section>
-<section class="article-section" id="method"><div class="reading"><h2 class="paper-section-title">Method</h2><p>StereoVLM adapts Qwen3-VL-Instruct to jointly process an ordered stereo pair and a textual query, generating answers autoregressively. Focal length <em>f</em><sub>x</sub> and baseline <em>B</em> are supplied for metric reasoning. Hierarchical instruction supervision connects cross-view correspondence and disparity to calibrated metric depth, then extends these geometric relationships to language-referred objects and task-relevant 3D grounding.</p></div><div class="figure-block"><figure class="paper-figure"><a href="assets/method.pdf?v=20261030-d2bc554c" target="_blank" rel="noopener" aria-label="Open high-resolution StereoVLM architecture PDF"><img data-theme-figure="light" src="assets/method.webp?v=20261030-d2bc554c" width="3200" height="1103" loading="eager" alt="StereoVLM architecture with left and right visual tokens, a calibrated query, one autoregressive answer sequence, and interleaved instruction tuning"><img data-theme-figure="dark" src="assets/method-dark.svg?v=90d3f454b30d" width="3200" height="1103" loading="eager" alt="StereoVLM architecture with left and right visual tokens, a calibrated query, one autoregressive answer sequence, and interleaved instruction tuning"></a></figure><p class="figure-caption"><strong>StereoVLM architecture and instruction tuning.</strong> StereoVLM jointly processes an ordered stereo pair and a textual query to generate answers autoregressively, with focal length <em>f</em><sub>x</sub> and baseline <em>B</em> provided for metric reasoning. Full-parameter instruction tuning interleaves point-level stereo instructions (15%), object-level stereo instructions (10%), and general monocular and video instructions (75%). The SFT loss is applied only to answer tokens.</p></div>
-    <div class="figure-block method-facts"><article><h3>Calibrated stereo</h3><p>Focal length and baseline connect disparity to metric depth: <span class="inline-equation">Z = f<sub>x</sub>B / d</span>.</p></article><article><h3>Hierarchical supervision</h3><p>Point-level geometry, object-level geometry, and semantic spatial reasoning are trained jointly.</p></article><article><h3>Joint instruction tuning</h3><p>15% point-level stereo, 10% object-level stereo, and 75% general monocular and video instructions.</p></article></div></section>
-<section class="article-section results-section" id="results"><div class="reading section-intro"><h2 class="paper-section-title">Benchmark results</h2><div class="intro-copy"><p>We evaluate general-purpose VLMs, monocular depth VLMs, and StereoVLM on Stereo3D-Bench. StereoVLM-8B achieves <strong>95.17% depth δ₁</strong> and a <strong>66.98 object-level average</strong> on the main split.</p><p>General-purpose VLMs and StereoVLM use stereo pairs; monocular depth VLMs use the left image.</p></div></div><div class="figure-block key-results" aria-label="Key results"><a href="#results"><span class="result-kicker">Metric depth</span><strong>95.17<span>%</span></strong><span>Point-level δ₁ · StereoVLM-8B</span></a><a href="#results"><span class="result-kicker">Object-level tasks</span><strong>66.98</strong><span>Five-task average · StereoVLM-8B</span></a><a href="#transfer"><span class="result-kicker">Robotic manipulation</span><strong>+4.3<span> pp</span></strong><span>Success rate · StereoVLM-2B</span></a></div><div class="figure-block table-block"><div class="results-toolbar"><div><h3>Stereo3D-Bench</h3><p class="table-subtitle">Main split · Point-level geometry &amp; object-level reasoning</p></div><div class="segmented" role="group" aria-label="Highlight model scale"><button type="button" data-scale="8B" aria-pressed="true">8B model</button><button type="button" data-scale="2B" aria-pressed="false">2B model</button></div></div><p class="table-scroll-hint">Scroll to view all metrics →</p><div class="table-scroll" tabindex="0" role="region" aria-label="Stereo3D-Bench full results. Scroll horizontally for all object-level tasks."><table class="results-table"><caption>Main-split results on Stereo3D-Bench.</caption><thead><tr><th rowspan="2" scope="col">Model</th><th colspan="3" scope="colgroup">Point-level geometry</th><th colspan="6" scope="colgroup">Object-level tasks</th></tr><tr><th scope="col">Corr.<small>MAE ↓</small></th><th scope="col">Disp.<small>MAE ↓</small></th><th scope="col">Depth<small>δ₁ ↑</small></th><th scope="col">Average<small>Score ↑</small></th><th scope="col">Corr.<small>mIoU ↑</small></th><th scope="col">Disp.<small>Acc@2px ↑</small></th><th scope="col">Depth<small>δ₁ ↑</small></th><th scope="col">3D box<small>mIoU ↑</small></th><th scope="col">Target<small>Joint@0.25 ↑</small></th></tr></thead><tbody><tr class="model-group"><th colspan="10" scope="rowgroup">General-purpose VLMs · stereo input</th></tr><tr><th scope="row">Qwen3-VL-2B</th><td>73.37</td><td>66.92</td><td>16.11</td><td>7.17</td><td>22.89</td><td>0.62</td><td>12.32</td><td>0.00</td><td>0.00</td></tr><tr><th scope="row">Qwen3-VL-8B</th><td>46.87</td><td>41.25</td><td>21.47</td><td>9.12</td><td>24.14</td><td>1.23</td><td>20.11</td><td>0.12</td><td>0.00</td></tr><tr><th scope="row">GPT-5.6 Sol</th><td>28.03</td><td>26.36</td><td>17.67</td><td>9.54</td><td>27.83</td><td>7.79</td><td>11.75</td><td>0.34</td><td>0.00</td></tr><tr><th scope="row">GPT-6 Astra</th><td>9.27</td><td>7.55</td><td>75.96</td><td>47.61</td><td>68.88</td><td>45.05</td><td>93.40</td><td>17.92</td><td>12.82</td></tr></tbody><tbody><tr class="model-group"><th colspan="10" scope="rowgroup">Monocular depth VLMs · left image only</th></tr><tr><th scope="row">DepthLM-13B</th><td aria-label="Unsupported task">—</td><td aria-label="Unsupported task">—</td><td>28.40</td><td aria-label="Unsupported task">—</td><td aria-label="Unsupported task">—</td><td aria-label="Unsupported task">—</td><td aria-label="Unsupported task">—</td><td aria-label="Unsupported task">—</td><td aria-label="Unsupported task">—</td></tr><tr><th scope="row">DepthVLM-4B</th><td aria-label="Unsupported task">—</td><td aria-label="Unsupported task">—</td><td>37.11</td><td>14.35</td><td>20.07</td><td>0.69</td><td>50.44</td><td>0.53</td><td>0.00</td></tr></tbody><tbody><tr class="model-group"><th colspan="10" scope="rowgroup">StereoVLM · stereo input</th></tr><tr class="our-model" data-model="2B"><th scope="row">StereoVLM-2B <span class="ours-tag">Ours</span></th><td>4.09</td><td>4.12</td><td>94.51</td><td>64.43</td><td>86.06</td><td>53.92</td><td>97.39</td><td>36.06</td><td>48.72</td></tr><tr class="our-model selected" data-model="8B"><th scope="row">StereoVLM-8B <span class="ours-tag">Ours</span></th><td>3.80</td><td>3.76</td><td>95.17</td><td>66.98</td><td>87.62</td><td>60.52</td><td>97.76</td><td>37.70</td><td>51.28</td></tr></tbody></table></div><p class="figure-caption">Correspondence and disparity MAE are in pixels; other metrics are percentage scores. “—” denotes an unsupported task. The object-level average is the unweighted mean of the five object-level tasks. See the paper for scoring details and output validity treatment.</p></div></section>
-<section class="article-section" id="qualitative"><div class="reading section-intro"><h2 class="paper-section-title">Depth prediction comparisons</h2><div class="intro-copy"><p>The quantitative results are complemented by depth visualizations on representative DROID and Xperience-10M scenes. Compared with DepthVLM-4B and DepthLM-13B, StereoVLM-2B better preserves scene structure, object boundaries, and foreground geometry, despite its smaller model size.</p></div></div><div class="figure-block monocular-comparison" id="monocular-comparison">
-<div class="gallery-toolbar method-gallery-toolbar"><div class="segmented method-scene-tabs" role="group" aria-label="Monocular method comparison scene"><button type="button" data-method-scene="0" aria-pressed="true" aria-controls="method-gallery">DROID · 1</button><button type="button" data-method-scene="1" aria-pressed="false" aria-controls="method-gallery">DROID · 2</button><button type="button" data-method-scene="2" aria-pressed="false" aria-controls="method-gallery">Xperience-10M · 1</button><button type="button" data-method-scene="3" aria-pressed="false" aria-controls="method-gallery">Xperience-10M · 2</button></div><a class="text-link" href="assets/monocular-depth-comparison.pdf" target="_blank" rel="noopener">Full comparison ↗</a></div>
-<div id="method-gallery" aria-live="polite"><div class="depth-gallery method-gallery" data-method-panel="0"><figure class="depth-tile"><figcaption>RGB input</figcaption><img src="assets/method-0-0.png" width="644" height="303" loading="eager" decoding="async" alt="RGB input: DROID · 1"></figure><figure class="depth-tile"><figcaption>Ground truth</figcaption><img src="assets/method-0-1.png" width="644" height="303" loading="eager" decoding="async" alt="Ground truth: DROID · 1"></figure><figure class="depth-tile ours"><figcaption>StereoVLM-2B</figcaption><img src="assets/method-0-2.png" width="644" height="303" loading="eager" decoding="async" alt="StereoVLM-2B: DROID · 1"></figure><figure class="depth-tile"><figcaption>DepthVLM-4B</figcaption><img src="assets/method-0-3.png" width="644" height="303" loading="eager" decoding="async" alt="DepthVLM-4B: DROID · 1"></figure><figure class="depth-tile"><figcaption>DepthLM-13B</figcaption><img src="assets/method-0-4.png" width="644" height="303" loading="eager" decoding="async" alt="DepthLM-13B: DROID · 1"></figure></div><div class="depth-gallery method-gallery" data-method-panel="1" hidden><figure class="depth-tile"><figcaption>RGB input</figcaption><img src="assets/method-1-0.png" width="644" height="303" loading="eager" decoding="async" alt="RGB input: DROID · 2"></figure><figure class="depth-tile"><figcaption>Ground truth</figcaption><img src="assets/method-1-1.png" width="644" height="303" loading="eager" decoding="async" alt="Ground truth: DROID · 2"></figure><figure class="depth-tile ours"><figcaption>StereoVLM-2B</figcaption><img src="assets/method-1-2.png" width="644" height="303" loading="eager" decoding="async" alt="StereoVLM-2B: DROID · 2"></figure><figure class="depth-tile"><figcaption>DepthVLM-4B</figcaption><img src="assets/method-1-3.png" width="644" height="303" loading="eager" decoding="async" alt="DepthVLM-4B: DROID · 2"></figure><figure class="depth-tile"><figcaption>DepthLM-13B</figcaption><img src="assets/method-1-4.png" width="644" height="303" loading="eager" decoding="async" alt="DepthLM-13B: DROID · 2"></figure></div><div class="depth-gallery method-gallery" data-method-panel="2" hidden><figure class="depth-tile"><figcaption>RGB input</figcaption><img src="assets/method-2-0.png" width="644" height="303" loading="eager" decoding="async" alt="RGB input: Xperience-10M · 1"></figure><figure class="depth-tile"><figcaption>Ground truth</figcaption><img src="assets/method-2-1.png" width="644" height="303" loading="eager" decoding="async" alt="Ground truth: Xperience-10M · 1"></figure><figure class="depth-tile ours"><figcaption>StereoVLM-2B</figcaption><img src="assets/method-2-2.png" width="644" height="303" loading="eager" decoding="async" alt="StereoVLM-2B: Xperience-10M · 1"></figure><figure class="depth-tile"><figcaption>DepthVLM-4B</figcaption><img src="assets/method-2-3.png" width="644" height="303" loading="eager" decoding="async" alt="DepthVLM-4B: Xperience-10M · 1"></figure><figure class="depth-tile"><figcaption>DepthLM-13B</figcaption><img src="assets/method-2-4.png" width="644" height="303" loading="eager" decoding="async" alt="DepthLM-13B: Xperience-10M · 1"></figure></div><div class="depth-gallery method-gallery" data-method-panel="3" hidden><figure class="depth-tile"><figcaption>RGB input</figcaption><img src="assets/method-3-0.png" width="644" height="303" loading="eager" decoding="async" alt="RGB input: Xperience-10M · 2"></figure><figure class="depth-tile"><figcaption>Ground truth</figcaption><img src="assets/method-3-1.png" width="644" height="303" loading="eager" decoding="async" alt="Ground truth: Xperience-10M · 2"></figure><figure class="depth-tile ours"><figcaption>StereoVLM-2B</figcaption><img src="assets/method-3-2.png" width="644" height="303" loading="eager" decoding="async" alt="StereoVLM-2B: Xperience-10M · 2"></figure><figure class="depth-tile"><figcaption>DepthVLM-4B</figcaption><img src="assets/method-3-3.png" width="644" height="303" loading="eager" decoding="async" alt="DepthVLM-4B: Xperience-10M · 2"></figure><figure class="depth-tile"><figcaption>DepthLM-13B</figcaption><img src="assets/method-3-4.png" width="644" height="303" loading="eager" decoding="async" alt="DepthLM-13B: Xperience-10M · 2"></figure></div></div><p class="figure-caption"><strong>Qualitative depth comparisons.</strong> StereoVLM-2B, DepthVLM-4B, and DepthLM-13B predictions are shown alongside RGB inputs and reference depth on DROID and Xperience-10M. StereoVLM uses stereo pairs; the monocular baselines use the left image.</p>
-    </div></section>
-<section class="article-section comparison-section" id="single-view"><div class="reading"><h2 class="paper-section-title">From stereo learning to single-view depth</h2><p><strong>Learning from stereo may also build single-view depth capability.</strong> StereoVLM-2B shows some ability to estimate depth from a single image, suggesting that learning binocular geometry may also contribute to monocular depth understanding. We visualize the same checkpoint with stereo and single-view inputs across real-world scenes and an unseen environment. Paired views further improve geometric accuracy and scene detail.</p></div><div class="figure-block"><div class="gallery-toolbar"><div class="segmented" role="group" aria-label="Depth visualization scene"><button type="button" data-scene="0" aria-pressed="true">DROID</button><button type="button" data-scene="2" aria-pressed="false">Xperience-10M</button><button type="button" data-scene="4" aria-pressed="false">Out of domain</button></div><a class="text-link" href="assets/depth-comparison.webp" target="_blank" rel="noopener">Full comparison ↗</a></div><div class="depth-gallery" id="depth-gallery" aria-live="polite"><figure class="depth-tile"><figcaption>RGB input</figcaption><img src="assets/depth-0-0.webp" width="374" height="176" loading="eager" decoding="async" alt="Observed scene: DROID robot tabletop"></figure><figure class="depth-tile"><figcaption>Ground truth</figcaption><img src="assets/depth-0-1.webp" width="374" height="176" loading="eager" decoding="async" alt="Reference depth reconstruction: DROID robot tabletop"></figure><figure class="depth-tile ours"><figcaption>StereoVLM-2B · stereo</figcaption><img src="assets/depth-0-2.webp" width="374" height="176" loading="eager" decoding="async" alt="Stereo-conditioned depth prediction: DROID robot tabletop"></figure><figure class="depth-tile"><figcaption>StereoVLM-2B · monocular</figcaption><img src="assets/depth-0-3.webp" width="374" height="176" loading="eager" decoding="async" alt="Single-view depth prediction: DROID robot tabletop"></figure></div><p class="figure-caption"><strong>Single-view depth estimation after stereo training.</strong> Both predictions come from the same StereoVLM-2B checkpoint. Single-view results show the model’s depth estimates with only the left image and focal length. The stereo baseline is omitted from the single-view prompt. RGB inputs and reference depth are shown for context.</p></div></section>
-<section class="article-section" id="evidence"><div class="reading"><h2 class="paper-section-title">Ablation studies</h2><p>Adding a second image alone does not establish that a model learns transferable geometry. We first compare supervision targets under matched training conditions, then intervene on the right-view input to test whether predictions depend on valid cross-view evidence. The geometry-only supervision study uses separate checkpoints from the final jointly trained StereoVLM-2B model used for the right-view interventions.</p></div><div class="figure-block"><div class="evidence-grid"><article class="evidence-panel"><div class="eyebrow">GEOMETRIC GENERALIZATION</div><h3>Disparity supervision improves generalization.</h3><p>Under a matched geometry-only training setup, disparity supervision gives stronger depth generalization than direct binocular depth supervision.</p><div class="chart-control"><span>Depth δ₁ (%) ↑</span><div class="segmented small" role="group" aria-label="Generalization evaluation split"><button type="button" data-split="ood" aria-pressed="true">Unseen scenes</button><button type="button" data-split="main" aria-pressed="false">Main split</button></div></div><div id="generalization-chart" class="bar-chart" aria-live="polite"></div><p class="chart-note">Same Qwen3-VL-2B initialization, 234K stereo pairs, and optimization budget. Disparity-derived depth uses camera calibration.</p></article><article class="evidence-panel"><div class="eyebrow">CROSS-VIEW EVIDENCE</div><h3>Valid binocular evidence matters.</h3><p>Right-view interventions distinguish useful binocular evidence from simply supplying more visual tokens.</p><div class="chart-control"><label for="intervention-metric">StereoVLM-2B</label><select id="intervention-metric"><option value="depth">Depth δ₁ (%) ↑</option><option value="object">Object average ↑</option></select></div><div id="intervention-chart" class="bar-chart" aria-live="polite"></div><p class="chart-note">The left image is kept fixed. Only the right view changes. The single-left control retains the stereo baseline in the prompt.</p></article></div></div><div class="reading experiment-analysis"><p>On unseen scenes, disparity-derived depth reaches <strong>74.92% δ₁</strong>, compared with <strong>45.89%</strong> for direct binocular-depth supervision under the matched geometry-only setup. This supports disparity as an intermediate representation for transferable metric-depth estimation.</p><p>With the final StereoVLM-2B checkpoint, correct stereo input gives the strongest point-depth and object-level results. Duplicating the left image or supplying an unrelated right image does not reproduce this benefit. Together, these interventions support the importance of correctly paired right-view evidence, while the single-left results show that useful prediction capability is retained without the right image.</p></div>
-<div class="reading"><h3>Does predicted depth follow the supplied camera baseline?</h3><p>For 200 DROID pairs and 200 in-house robot pairs, we vary the camera baseline in the prompt from 0.6× to 1.5× its nominal value while holding the images, focal length, and query pixels fixed. In both datasets, median predicted depth approximately follows the linear scaling expected from stereo geometry.</p></div>
-<div class="figure-block"><figure id="baseline-response" class="response-chart"><div class="response-head"><strong>Predicted depth ratio</strong><span>Ideal scaling</span></div><div class="response-panels"><div class="response-panel droid"><h4>DROID</h4><svg viewBox="0 0 346 225" role="img" aria-label="DROID. Median predicted depth ratio reaches 1.44 at 1.5 times the nominal baseline."><path class="grid" d="M37 181.0 H321"/><text text-anchor="end" x="27" y="185.0">0.6</text><path class="grid" d="M37 149.4 H321"/><text text-anchor="end" x="27" y="153.4">0.8</text><path class="grid" d="M37 117.8 H321"/><text text-anchor="end" x="27" y="121.8">1.0</text><path class="grid" d="M37 86.2 H321"/><text text-anchor="end" x="27" y="90.2">1.2</text><path class="grid" d="M37 54.6 H321"/><text text-anchor="end" x="27" y="58.6">1.4</text><path class="grid" d="M37 23.0 H321"/><text text-anchor="end" x="27" y="27.0">1.6</text><text text-anchor="middle" x="37.00" y="205">0.6</text><text text-anchor="middle" x="100.11" y="205">0.8</text><text text-anchor="middle" x="131.67" y="205">0.9</text><text text-anchor="middle" x="163.22" y="205">1.0</text><text text-anchor="middle" x="194.78" y="205">1.1</text><text text-anchor="middle" x="226.33" y="205">1.2</text><text text-anchor="middle" x="321.00" y="205">1.5</text><polygon class="band" points="37.00,174.28 100.11,145.67 131.67,129.59 163.22,117.80 194.78,95.02 226.33,79.58 321.00,38.80 321.00,60.35 226.33,96.38 194.78,109.26 163.22,117.80 131.67,141.50 100.11,158.16 37.00,184.32"/><path class="ideal" d="M37 181 L321 38.80"/><polyline class="curve" points="37.00,179.95 100.11,152.91 131.67,136.40 163.22,117.80 194.78,102.54 226.33,88.46 321.00,48.57"/><circle cx="37.00" cy="179.95" r="3.3"/><circle cx="100.11" cy="152.91" r="3.3"/><circle cx="131.67" cy="136.40" r="3.3"/><circle cx="163.22" cy="117.80" r="3.3"/><circle cx="194.78" cy="102.54" r="3.3"/><circle cx="226.33" cy="88.46" r="3.3"/><circle cx="321.00" cy="48.57" r="3.3"/></svg></div><div class="response-panel iron"><h4>In-house robot</h4><svg viewBox="0 0 346 225" role="img" aria-label="In-house robot. Median predicted depth ratio reaches 1.52 at 1.5 times the nominal baseline."><path class="grid" d="M37 181.0 H321"/><text text-anchor="end" x="27" y="185.0">0.6</text><path class="grid" d="M37 149.4 H321"/><text text-anchor="end" x="27" y="153.4">0.8</text><path class="grid" d="M37 117.8 H321"/><text text-anchor="end" x="27" y="121.8">1.0</text><path class="grid" d="M37 86.2 H321"/><text text-anchor="end" x="27" y="90.2">1.2</text><path class="grid" d="M37 54.6 H321"/><text text-anchor="end" x="27" y="58.6">1.4</text><path class="grid" d="M37 23.0 H321"/><text text-anchor="end" x="27" y="27.0">1.6</text><text text-anchor="middle" x="37.00" y="205">0.6</text><text text-anchor="middle" x="100.11" y="205">0.8</text><text text-anchor="middle" x="131.67" y="205">0.9</text><text text-anchor="middle" x="163.22" y="205">1.0</text><text text-anchor="middle" x="194.78" y="205">1.1</text><text text-anchor="middle" x="226.33" y="205">1.2</text><text text-anchor="middle" x="321.00" y="205">1.5</text><polygon class="band" points="37.00,168.66 100.11,142.14 131.67,117.80 163.22,117.80 194.78,90.41 226.33,81.69 321.00,27.08 321.00,47.01 226.33,94.81 194.78,102.41 163.22,117.80 131.67,127.09 100.11,151.13 37.00,177.53"/><path class="ideal" d="M37 181 L321 38.80"/><polyline class="curve" points="37.00,172.55 100.11,146.47 131.67,122.69 163.22,117.80 194.78,96.71 226.33,88.38 321.00,35.69"/><circle cx="37.00" cy="172.55" r="3.3"/><circle cx="100.11" cy="146.47" r="3.3"/><circle cx="131.67" cy="122.69" r="3.3"/><circle cx="163.22" cy="117.80" r="3.3"/><circle cx="194.78" cy="96.71" r="3.3"/><circle cx="226.33" cy="88.38" r="3.3"/><circle cx="321.00" cy="35.69" r="3.3"/></svg></div></div><div class="response-x">Supplied baseline / nominal baseline</div></figure><p class="figure-caption">Solid curves show the median predicted depth ratio across 1,600 query points per dataset. Shaded bands span the 10th to 90th percentiles. Dashed lines show ideal linear scaling.</p></div></section>
-<section class="article-section" id="transfer"><div class="reading"><h2 class="paper-section-title">Spatial reasoning and robotic manipulation</h2><p>We next evaluate whether the learned binocular representation transfers beyond stereo-specific questions. Adding stereo instructions improves all three monocular spatial benchmarks and both video benchmarks, increasing the average from <strong>47.94 to 51.48</strong>, a gain of <strong>3.54 points</strong>.</p><p>For embodied control, all policies use the same GR00T architecture and downstream stereo-input setting. Stereo instruction tuning raises RoboCasa manipulation success from <strong>38.1% to 42.4%</strong>. RoboCasa is excluded from representation training in this experiment to isolate transfer.</p></div><div class="figure-block"><div class="transfer-grid"><article class="action-panel"><div class="panel-title"><h3>Embodied control</h3><span>Manipulation success (%)</span></div><div class="action-numbers"><div><span>General tuning</span><strong>38.1<small>%</small></strong></div><span class="action-arrow">↗</span><div><span>With stereo tuning</span><strong>42.4<small>%</small></strong></div></div><div class="action-gain">+4.3 <span>percentage points</span></div><p>Same GR00T policy architecture and downstream stereo inputs. 24 tasks, 50 demonstrations per task, and 50 evaluation rollouts per task.</p></article><article><div class="panel-title"><h3>Spatial reasoning</h3><span>2B / gain in points</span></div><div id="transfer-chart" class="transfer-chart"></div><div class="transfer-row transfer-average" aria-label="Average gain across five benchmarks: 3.54 points"><span>Avg.</span><div class="bar-track" aria-hidden="true"><div class="bar-fill" style="width:35.4%"></div></div><strong>+3.54</strong></div></article></div></div></section>
-<section class="article-section citation" id="citation" aria-labelledby="citation-title">
-      <div class="reading">
 
-        <h2 class="paper-section-title" id="citation-title">Citation</h2>
-        <p>If you find StereoVLM useful in your research, please cite our work.</p>
+  <header class="site-header">
+    <div class="nav-inner">
+      <div class="brand-line">
+        <a href="https://xpeng-robotics.github.io/#research" target="_blank" rel="noopener">XPENG Robotics</a>
+        <span>/</span>
+        <a class="project-home" href="#top">StereoVLM</a>
+      </div>
+      <div class="header-actions">
+        <a class="paper-link" href="https://arxiv.org/abs/2611.27915" target="_blank" rel="noopener">Paper ↗</a>
+        <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Switch to dark theme" aria-pressed="false">
+          <span class="theme-sun" aria-hidden="true">☀</span>
+          <span class="theme-moon" aria-hidden="true">☾</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <nav class="chapter-nav" aria-label="Article contents">
+    <details class="chapter-menu">
+      <summary><span class="contents-current">Contents</span><span aria-hidden="true">⌄</span></summary>
+      <div class="chapter-links">
+        <a href="#abstract">Abstract</a>
+        <a href="#overview">Overview</a>
+        <a href="#depth-prediction">Depth Prediction</a>
+        <a href="#visualization">3D Visualization</a>
+        <a href="#benchmark">Stereo3D-Bench</a>
+        <a href="#results">Main Experiments</a>
+        <a href="#citation">BibTeX</a>
+      </div>
+    </details>
+  </nav>
+
+  <main id="main">
+    <!-- Hero -->
+    <header class="hero paper-hero" id="top" aria-labelledby="hero-title">
+      <div class="container">
+        <h1 id="hero-title">StereoVLM: Binocular Vision-Language Models for Metric 3D Spatial Reasoning</h1>
+
+        <div class="paper-authors" aria-label="Authors">
+          <span><a href="https://yanchi-3dv.github.io/" target="_blank" rel="noopener">Chi Yan</a><sup>1,2,*</sup></span>
+          <span><a href="https://scholar.google.com/citations?user=c-31vSgAAAAJ&amp;hl=en" target="_blank" rel="noopener">Guoyang Zhao</a><sup>2,*</sup></span>
+          <span><a href="https://scholar.google.com/citations?user=IdJNT24AAAAJ&amp;hl=en" target="_blank" rel="noopener">Wentao Yuan</a><sup>2</sup></span>
+          <span><a href="https://geyixiao.com/" target="_blank" rel="noopener">Yixiao Ge</a><sup>2</sup></span>
+          <span><a href="https://amandaynzhou.github.io/" target="_blank" rel="noopener">Yanning Zhou</a><sup>2,†</sup></span>
+          <span><a href="https://www.danxurgb.net/index.html" target="_blank" rel="noopener">Dan Xu</a><sup>1,†</sup></span>
+        </div>
+        <div class="paper-affiliations">
+          <span><sup>1</sup> The Hong Kong University of Science and Technology (HKUST)</span>
+          <span><sup>2</sup> XPENG Robotics</span>
+        </div>
+        <p class="paper-author-notes"><span><sup>*</sup> Equal contribution</span><span><sup>†</sup> Corresponding authors</span></p>
+
+        <div class="hero-links">
+          <a href="https://arxiv.org/abs/2611.27915" target="_blank" rel="noopener"><svg width="12" height="15" viewBox="0 0 384 512" fill="currentColor" aria-hidden="true"><path d="M181.9 256.1c-5-16-4.9-46.9-2-46.9 8.4 0 7.6 36.9 2 46.9zm-1.7 47.2c-7.7 20.2-17.3 43.3-28.4 62.7 18.3-7 39-17.2 62.9-21.9-12.7-9.6-24.9-23.4-34.5-40.8zM86.1 428.1c0 .8 13.2-5.4 34.9-40.2-6.7 6.3-29.1 24.5-34.9 40.2zM248 160h136v328c0 13.3-10.7 24-24 24H24c-13.3 0-24-10.7-24-24V24C0 10.7 10.7 0 24 0h200v136c0 13.2 10.8 24 24 24zm-8 171.8c-20-12.2-33.3-29-42.7-53.8 4.5-18.5 11.6-46.6 6.2-64.2-4.7-29.4-42.4-26.5-47.8-6.8-5 18.3-.4 44.1 8.1 77-11.6 27.6-28.7 64.6-40.8 85.8-.1 0-.1.1-.2.1-27.1 13.9-73.6 44.5-54.5 68 5.6 6.9 16 10 21.5 10 17.9 0 35.7-18 61.1-61.8 25.8-8.5 54.1-19.1 79-23.2 21.7 11.8 47.1 19.5 64 19.5 29.2 0 31.2-32 19.7-43.4-13.9-13.6-54.3-9.7-73.6-7.2zM377 105L279 7c-4.5-4.5-10.6-7-17-7h-6v128h128v-6.1c0-6.3-2.5-12.4-7-16.9zm-74.1 255.3c4.1-2.7-2.5-11.9-42.8-9 37.1 15.8 42.8 9 42.8 9z"/></svg><span>Paper</span></a>
+          <a class="resource-placeholder" role="link" aria-disabled="true" data-resource="code"><svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0 1 12 6.844a9.59 9.59 0 0 1 2.504.337c1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.02 10.02 0 0 0 22 12.017C22 6.484 17.522 2 12 2Z"/></svg><span>Code</span></a>
+          <a class="resource-placeholder" role="link" aria-disabled="true" data-resource="models"><svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.37 2.13a.75.75 0 0 0-.74 0l-7.5 4.25a.75.75 0 0 0-.03 1.29L12 12.14l7.9-4.47a.75.75 0 0 0-.03-1.29l-7.5-4.25ZM3.25 9.06v8.09a.75.75 0 0 0 .38.65l7.62 4.32V13.6L3.25 9.06Zm9.5 13.06 7.62-4.32a.75.75 0 0 0 .38-.65V9.06l-8 4.54v8.52Z"/></svg><span>Models</span></a>
+          <a class="resource-placeholder" role="link" aria-disabled="true" data-resource="benchmark"><img src="assets/hf-logo.svg" width="17" height="17" alt="" aria-hidden="true"><span>Stereo3D-Bench</span></a>
+          <a href="#citation"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M10 7H5a2 2 0 0 0-2 2v4a2 2 0 0 0 2 2h3v2a2 2 0 0 1-2 2H4v2h2a4 4 0 0 0 4-4V7Zm11 0h-5a2 2 0 0 0-2 2v4a2 2 0 0 0 2 2h3v2a2 2 0 0 1-2 2h-2v2h2a4 4 0 0 0 4-4V7Z"/></svg><span>BibTeX</span></a>
+        </div>
+      </div>
+    </header>
+
+    <section class="container case-carousel" id="demo" aria-label="StereoVLM video demonstrations" aria-roledescription="carousel">
+      <div class="slider">
+        <div class="slider-viewport">
+          <div class="slider-track">
+            <div class="slider-item" data-clip="bun">
+              <video controls autoplay muted loop playsinline preload="auto" width="908" height="428"
+                     src="assets/demo-cases/bun.mp4?v=cyan-face" poster="assets/demo-cases/bun.jpg?v=cyan-face" aria-label="Move the bun to the left basket."></video>
+              <p class="slider-caption">Move the <strong>bun</strong> to the left basket.</p>
+            </div>
+            <div class="slider-item" data-clip="hamburger">
+              <video controls autoplay muted loop playsinline preload="auto" width="908" height="428"
+                     src="assets/demo-cases/hamburger.mp4?v=cyan-face" poster="assets/demo-cases/hamburger.jpg?v=cyan-face" aria-label="Locate the toy hamburger."></video>
+              <p class="slider-caption">Locate the <strong>toy hamburger</strong>.</p>
+            </div>
+            <div class="slider-item" data-clip="vase">
+              <video controls autoplay muted loop playsinline preload="auto" width="908" height="428"
+                     src="assets/demo-cases/vase.mp4?v=cyan-face" poster="assets/demo-cases/vase.jpg?v=cyan-face" aria-label="Locate the white vase."></video>
+              <p class="slider-caption">Locate the <strong>white vase</strong>.</p>
+            </div>
+            <div class="slider-item" data-clip="soap">
+              <video controls muted loop playsinline preload="metadata" width="908" height="428"
+                     src="assets/demo-cases/soap.mp4?v=cyan-face" poster="assets/demo-cases/soap.jpg?v=cyan-face" aria-label="Locate the soap dispenser."></video>
+              <p class="slider-caption">Locate the <strong>soap dispenser</strong>.</p>
+            </div>
+          </div>
+        </div>
+        <button type="button" class="slider-navigation-previous" data-step="-1" aria-label="Previous slide">
+          <svg viewBox="0 0 50 80" xml:space="preserve" aria-hidden="true"><polyline fill="currentColor" stroke="currentColor" stroke-width=".5" points="45.63,75.8 0.375,38.087 45.63,0.375 49.625,4.175 8.85,38.087 49.625,72"/></svg>
+        </button>
+        <button type="button" class="slider-navigation-next" data-step="1" aria-label="Next slide">
+          <svg viewBox="0 0 50 80" xml:space="preserve" aria-hidden="true"><polyline fill="currentColor" stroke="currentColor" stroke-width=".5" points="0.375,0.375 45.63,38.087 0.375,75.8 4.37,79.6 49.625,38.087 4.37,-3.4"/></svg>
+        </button>
+        <div class="slider-pagination" role="tablist" aria-label="Slide pagination"></div>
+      </div>
+    </section>
+
+    <!-- Abstract -->
+    <section class="section" id="abstract">
+      <div class="reading">
+        <h2 class="section-title">Abstract</h2>
+        <p class="abstract-text">Vision-language models (VLMs) exhibit strong semantic understanding but remain limited in their ability to reason about metric 3D space in the physical world. Existing VLMs typically infer 3D scene structure from one or more images without known camera calibration or cross-view geometric constraints. This makes metric 3D inference inherently ambiguous and leaves it unclear whether their spatial predictions are grounded in visual evidence or driven primarily by semantic priors. In contrast, calibrated stereo provides explicit cross-view geometry that resolves this ambiguity and offers a more reliable foundation for metric 3D perception and geometric generalization. We investigate how VLMs can learn transferable 3D representations directly from calibrated binocular observations. To this end, we introduce <strong>StereoVLM</strong>, the first geometry-aware binocular VLM for metric 3D spatial reasoning. StereoVLM follows a hierarchical learning paradigm spanning from cross-view correspondence and disparity estimation to calibration-conditioned metric depth perception and semantic spatial reasoning. We further find that disparity supervision generalizes substantially better than direct binocular depth supervision on unseen environments. To evaluate these capabilities, we introduce <strong>Stereo3D-Bench</strong>, a comprehensive benchmark across three levels, from point-level geometry to object-level spatial reasoning. StereoVLM-8B achieves 95.17% depth accuracy (δ₁) and a 66.98 average object-level score on Stereo3D-Bench. Intervention results further indicate that the model's performance on Stereo3D-Bench benefits from valid cross-view geometry and cannot be explained solely by additional visual tokens or semantic priors. Hierarchical geometric supervision also yields average gains of 3.54 points across five spatial benchmarks and 4.3 percentage points in RoboCasa manipulation success.</p>
+      </div>
+    </section>
+
+    <!-- Overview -->
+    <section class="section" id="overview" aria-labelledby="overview-title">
+      <div class="container teaser-overview">
+        <h2 class="section-title" id="overview-title">Overview</h2>
+        <figure class="paper-figure">
+          <a href="assets/teaser.webp" target="_blank" rel="noopener" aria-label="Open high-resolution StereoVLM overview image">
+            <img data-theme-figure="light" src="assets/teaser.webp?v=cbeb2f6e6e" width="3200" height="1266" loading="eager" alt="StereoVLM overview">
+            <img data-theme-figure="dark" src="assets/teaser-dark.svg?v=88282ad843" width="3200" height="1266" loading="eager" alt="StereoVLM overview">
+          </a>
+        </figure>
+        <p class="caption"><strong>(a)</strong> Single-view observations suffer from metric scale ambiguity along the camera ray. <strong>(b)</strong> Conditioning on calibrated stereo views and camera parameters (<i>f</i><sub>x</sub>, <i>B</i>) grounds metric depth and 3D reasoning in language. <strong>(c)</strong> On <strong>Stereo3D-Bench</strong>, we show that <strong>StereoVLM</strong> generalizes to unseen environments for metric depth estimation. We also show that stereo supervision improves performance on downstream spatial reasoning and robotic manipulation tasks.</p>
+      </div>
+    </section>
+
+    <section class="section" id="depth-prediction" aria-labelledby="depth-prediction-title">
+      <div class="container">
+        <h2 class="section-title" id="depth-prediction-title">How Does StereoVLM Learn to Estimate Metric Depth?</h2>
+        <div class="depth-comparison-row" role="region" aria-label="Depth estimation steps and supervision results" tabindex="0">
+          <ul class="depth-steps" aria-label="Metric depth prediction steps">
+            <li>
+              <figure>
+                <div class="depth-step-image">
+                  <a class="stereo-match-link" href="assets/depth-steps/book-match.webp" target="_blank" rel="noopener" aria-label="Open the high-resolution stacked stereo pair">
+                    <img src="assets/depth-steps/book-match.webp" width="960" height="904" loading="lazy" alt="Left camera above, right camera below. Ivory outlines and correspondence lines link matching features on the book across both views.">
+                    <svg class="depth-corr-overlay" viewBox="0 0 480 452" preserveAspectRatio="none" aria-hidden="true">
+                      <g class="corr-links">
+                        <line x1="250" y1="145" x2="205" y2="365"/>
+                        <line x1="286" y1="134" x2="241" y2="354"/>
+                        <line x1="322" y1="136" x2="277" y2="356"/>
+                      </g>
+                      <g class="corr-nodes">
+                        <circle cx="250" cy="145" r="3.2"/><circle cx="205" cy="365" r="3.2"/>
+                        <circle cx="286" cy="134" r="3.8" class="corr-primary"/><circle cx="241" cy="354" r="3.8" class="corr-primary"/>
+                        <circle cx="322" cy="136" r="3.2"/><circle cx="277" cy="356" r="3.2"/>
+                      </g>
+                    </svg>
+                  </a>
+                  <span class="stereo-view-labels" aria-hidden="true"><span>Left</span><span>Right</span></span>
+                </div>
+                <div class="depth-task-box" role="group" aria-label="Step 1 task">
+                  <span class="depth-task-label">Task</span>
+                  <span class="depth-task-text">Locate the same book in both views.</span>
+                </div>
+                <figcaption><strong>Correspondence</strong></figcaption>
+              </figure>
+            </li>
+            <li>
+              <figure>
+                <div class="depth-step-image">
+                  <span class="depth-flow-bridge" aria-hidden="true">
+                    <svg class="depth-flow-arrow" viewBox="0 0 32 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 10h27m-8-7 8 7-8 7"/></svg>
+                  </span>
+                  <div class="disp-interactive" id="disp-interactive" style="--disp-shift: 0%;">
+                    <div class="disp-half disp-half-top">
+                      <img src="assets/depth-steps/book-match.webp" width="960" height="904" loading="lazy" alt="Left camera view with fixed reference book">
+                    </div>
+                    <div class="disp-half disp-half-bottom">
+                      <img class="disp-right-img" src="assets/depth-steps/book-match.webp" width="960" height="904" loading="lazy" alt="Right camera view shifted horizontally to align with the left view">
+                    </div>
+                    <svg class="disp-overlay" viewBox="0 0 480 452" preserveAspectRatio="none" aria-hidden="true">
+                      <line class="disp-guide-halo" x1="286" y1="134" x2="286" y2="226"/>
+                      <line class="disp-guide" x1="286" y1="134" x2="286" y2="226"/>
+                      <line class="disp-guide-halo" id="disp-right-halo" x1="241" y1="226" x2="241" y2="354"/>
+                      <line class="disp-guide" id="disp-right-guide" x1="241" y1="226" x2="241" y2="354"/>
+                      <path class="disp-bracket-halo" id="disp-bracket-halo" d="M241 226H286 M241 219V233 M286 219V233"/>
+                      <path class="disp-bracket" id="disp-bracket" d="M241 226H286 M241 219V233 M286 219V233"/>
+                      <circle class="disp-dot" cx="286" cy="134" r="3.8"/>
+                      <circle class="disp-dot" id="disp-right-dot" cx="241" cy="354" r="3.8"/>
+                    </svg>
+                    <span class="disp-readout" id="disp-readout" aria-live="polite">d = 45 px</span>
+                    <div class="disp-controls" role="group" aria-label="Disparity horizontal alignment control">
+                      <button type="button" class="disp-anim-btn" id="disp-anim-btn" aria-label="Animate right view alignment">Align</button>
+                      <input type="range" class="disp-slider" id="disp-slider" min="0" max="45" value="0" step="1" aria-label="Shift right view horizontally in pixels">
+                      <span class="disp-px-val" id="disp-px-val">0 / 45 px</span>
+                    </div>
+                  </div>
+                </div>
+                <div class="depth-task-box" role="group" aria-label="Step 2 task">
+                  <span class="depth-task-label">Task</span>
+                  <span class="depth-task-text">Estimate the book’s disparity.</span>
+                </div>
+                <figcaption><strong>Disparity</strong></figcaption>
+              </figure>
+            </li>
+            <li>
+              <figure>
+                <div class="depth-step-image metric-depth-pair">
+                  <span class="depth-flow-bridge" aria-hidden="true">
+                    <svg class="depth-flow-arrow" viewBox="0 0 32 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 10h27m-8-7 8 7-8 7"/></svg>
+                  </span>
+                  <div class="metric-depth-top">
+                    <img class="metric-depth-map" src="assets/gripper-cloud/ours.webp" width="645" height="304" loading="lazy" alt="StereoVLM-2B predicted metric depth for the book on the table beneath the robot gripper.">
+                    <span class="depth-view-badge" aria-hidden="true">Depth Map</span>
+                    <div class="metric-target-pin" aria-hidden="true">
+                      <span class="metric-pin-dot"></span>
+                      <span class="metric-pin-tag">Z = 0.673 m</span>
+                    </div>
+                    <div class="metric-colorbar" aria-hidden="true">
+                      <span>0.3 m</span>
+                      <i class="metric-colorbar-bar"></i>
+                      <span>1.2 m</span>
+                    </div>
+                  </div>
+                  <div class="gc-cloud depth-step-cloud" id="depth-step-cloud" data-scene="gripper" data-table-pitch="-0.48751" data-table-pivot-z="0.71059" data-show-box="book" role="group" aria-label="Interactive Robot gripper point cloud back-projected from StereoVLM-2B predicted depth">
+                    <div class="gc-viewport depth-cloud-viewport">
+                      <canvas data-model="ours" tabindex="0" aria-label="Rotating 3D metric point cloud. Drag to orbit or shift-drag to pan."></canvas>
+                      <span class="depth-view-badge" aria-hidden="true">3D Point Cloud</span>
+                      <span class="gc-rotate-cue" aria-hidden="true"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m16 4 7 4-7 4-7-4 7-4Zm-7 4v8l7 4 7-4V8m-7 4v8"/><path d="M6 15c-2 1-3 2.4-3 3.8 0 3.3 5.8 6 13 6s13-2.7 13-6c0-1.4-1-2.8-3-3.8M10.5 21.5l4.5 3.4-4.6 3.1"/></svg></span>
+                    </div>
+                  </div>
+                </div>
+                <div class="depth-task-box" role="group" aria-label="Step 3 task">
+                  <span class="depth-task-label">Task</span>
+                  <span class="depth-task-text">Convert disparity to metric depth.</span>
+                </div>
+                <figcaption><strong>Metric Depth</strong></figcaption>
+              </figure>
+            </li>
+          </ul>
+
+          <figure class="depth-ablation-figure" aria-labelledby="depth-ablation-title">
+            <div class="depth-ablation-panel">
+            <div class="depth-ablation-head">
+              <h3 id="depth-ablation-title">Disparity supervision generalizes OOD</h3>
+              <div class="ablation-legend" aria-label="Supervision methods">
+                <span><i class="swatch-mono"></i>Mono depth</span>
+                <span><i class="swatch-bino"></i>Bino depth</span>
+                <span class="is-ours"><i class="swatch-disp"></i>Bino disp.†</span>
+              </div>
+            </div>
+
+            <div class="ablation-gchart" role="img" aria-label="Grouped horizontal bar chart of point-level depth delta-1 accuracy: Main Split (Mono depth 77.91%, Bino depth 87.26%, Bino disparity 91.07%) and OOD Split (Mono depth 51.00%, Bino depth 45.89%, Bino disparity 74.92%, +29.0 over direct binocular depth)">
+              <div class="ablation-gstage">
+                <div class="ablation-gplot-bg" aria-hidden="true">
+                  <i style="left:0%" class="is-origin"></i>
+                  <i style="left:25%"></i>
+                  <i style="left:50%"></i>
+                  <i style="left:75%"></i>
+                  <i style="left:100%"></i>
+                </div>
+
+                <div class="ablation-ggroup">
+                  <div class="ablation-gy">
+                    <strong>Main</strong>
+                    <span>In-domain</span>
+                  </div>
+                  <div class="ablation-gbars">
+                    <div class="ablation-gtrack">
+                      <div class="ablation-gbar is-mono" style="width:77.91%">
+                        <span class="ablation-gval">77.91</span>
+                      </div>
+                    </div>
+                    <div class="ablation-gtrack">
+                      <div class="ablation-gbar is-bino" style="width:87.26%">
+                        <span class="ablation-gval">87.26</span>
+                      </div>
+                    </div>
+                    <div class="ablation-gtrack">
+                      <div class="ablation-gbar is-disp" style="width:91.07%">
+                        <span class="ablation-gval is-best">91.07</span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="ablation-ggroup is-ood">
+                  <div class="ablation-gy">
+                    <strong>OOD</strong>
+                    <span>Unseen</span>
+                  </div>
+                  <div class="ablation-gbars">
+                    <div class="ablation-gtrack">
+                      <div class="ablation-gbar is-mono" style="width:51.00%">
+                        <span class="ablation-gval">51.00</span>
+                      </div>
+                    </div>
+                    <div class="ablation-gtrack">
+                      <div class="ablation-gbar is-bino" style="width:45.89%">
+                        <span class="ablation-gval">45.89</span>
+                      </div>
+                    </div>
+                    <div class="ablation-gtrack">
+                      <div class="ablation-gbar is-disp" style="width:74.92%">
+                        <span class="ablation-gval is-best">74.92<em class="ablation-ggain">+29.0</em></span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="ablation-gx" aria-hidden="true">
+                <div class="ablation-gx-ticks">
+                  <span style="left:0%">0</span>
+                  <span style="left:25%">25</span>
+                  <span style="left:50%">50</span>
+                  <span style="left:75%">75</span>
+                  <span style="left:100%">100</span>
+                </div>
+                <div class="ablation-gx-title">Depth Accuracy δ₁ (%) ↑</div>
+              </div>
+            </div>
+
+              <p class="depth-ablation-foot">† Depth recovered from predicted disparity.</p>
+            </div>
+            <figcaption><strong>Supervision Ablation</strong></figcaption>
+          </figure>
+        </div>
+      </div>
+    </section>
+
+<section class="article-section results-group visualization-group" id="visualization" aria-labelledby="visualization-title"><div class="reading"><h2 class="section-title" id="visualization-title">3D Geometry &amp; Depth Visualization</h2></div>
+<section class="article-section" id="qualitative"><div class="reading"><p class="result-description"><strong>Qualitative results on Stereo3D-Bench.</strong> StereoVLM-2B recovers sharper object boundaries and more accurate foreground geometry than DepthVLM-4B and DepthLM-13B.</p></div><div class="figure-block monocular-comparison" id="monocular-comparison">
+<div class="gc-picker">
+  <div class="gc-navigation" role="group" aria-label="Scene navigation">
+    <button class="gc-prev" type="button" aria-label="Previous scene" title="Previous scene"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 5-7 7 7 7"/></svg></button>
+    <button class="gc-next" type="button" aria-label="Next scene" title="Next scene"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 5 7 7-7 7"/></svg></button>
+  </div>
+</div>
+<div class="gc-cloud" data-scene="work-surface" data-table-pitch="-0.92747" data-table-pivot-z="0.65224" role="group" id="gc-panel-work-surface" aria-label="Craft table">
+  <div class="gc-pair">
+    <div class="gc-column">
+      <figure><figcaption>Reference depth</figcaption><img src="assets/gripper-cloud/more/work-surface/ref.webp" width="645" height="304" loading="lazy" alt="Craft table, reference depth"></figure>
+      <figure><figcaption>Left RGB image</figcaption><img src="assets/gripper-cloud/more/work-surface/left.webp" width="645" height="304" loading="lazy" alt="Craft table, left camera image"></figure>
+    </div>
+    <div class="gc-column">
+      <figure><figcaption>StereoVLM-2B</figcaption><img src="assets/gripper-cloud/more/work-surface/ours.webp" width="645" height="304" loading="lazy" alt="Craft table, StereoVLM-2B depth map"></figure>
+      <figure><figcaption>StereoVLM-2B</figcaption><div class="gc-viewport"><canvas data-model="ours" tabindex="0" aria-label="StereoVLM-2B point cloud. Drag to orbit or shift-drag to pan. Arrow keys rotate."></canvas><span class="gc-rotate-cue" aria-hidden="true"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m16 4 7 4-7 4-7-4 7-4Zm-7 4v8l7 4 7-4V8m-7 4v8"/><path d="M6 15c-2 1-3 2.4-3 3.8 0 3.3 5.8 6 13 6s13-2.7 13-6c0-1.4-1-2.8-3-3.8M10.5 21.5l4.5 3.4-4.6 3.1"/></svg></span></div></figure>
+    </div>
+    <div class="gc-column">
+      <figure><figcaption>DepthVLM-4B</figcaption><img src="assets/gripper-cloud/more/work-surface/dvlm.webp" width="645" height="304" loading="lazy" alt="Craft table, DepthVLM-4B depth map"></figure>
+      <figure><figcaption>DepthVLM-4B</figcaption><div class="gc-viewport"><canvas data-model="dvlm" tabindex="0" aria-label="DepthVLM-4B point cloud. Drag to orbit or shift-drag to pan. Arrow keys rotate."></canvas><span class="gc-rotate-cue" aria-hidden="true"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m16 4 7 4-7 4-7-4 7-4Zm-7 4v8l7 4 7-4V8m-7 4v8"/><path d="M6 15c-2 1-3 2.4-3 3.8 0 3.3 5.8 6 13 6s13-2.7 13-6c0-1.4-1-2.8-3-3.8M10.5 21.5l4.5 3.4-4.6 3.1"/></svg></span></div></figure>
+    </div>
+    <div class="gc-column">
+      <figure><figcaption>DepthLM-13B</figcaption><img src="assets/gripper-cloud/more/work-surface/dlm.webp" width="645" height="304" loading="lazy" alt="Craft table, DepthLM-13B depth map"></figure>
+      <figure><figcaption>DepthLM-13B</figcaption><div class="gc-viewport"><canvas data-model="dlm" tabindex="0" aria-label="DepthLM-13B point cloud. Drag to orbit or shift-drag to pan. Arrow keys rotate."></canvas><span class="gc-rotate-cue" aria-hidden="true"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m16 4 7 4-7 4-7-4 7-4Zm-7 4v8l7 4 7-4V8m-7 4v8"/><path d="M6 15c-2 1-3 2.4-3 3.8 0 3.3 5.8 6 13 6s13-2.7 13-6c0-1.4-1-2.8-3-3.8M10.5 21.5l4.5 3.4-4.6 3.1"/></svg></span></div></figure>
+    </div>
+  </div>
+</div>
+<div class="gc-cloud" data-scene="gripper" data-table-pitch="-0.48751" data-table-pivot-z="0.71059" role="group" id="gc-panel-gripper" aria-label="Robot gripper" hidden>
+  <div class="gc-pair">
+    <div class="gc-column">
+      <figure><figcaption>Reference depth</figcaption><img src="assets/gripper-cloud/ref.webp" width="645" height="304" loading="lazy" alt="Robot gripper, reference depth"></figure>
+      <figure><figcaption>Left RGB image</figcaption><img src="assets/gripper-cloud/left.webp" width="645" height="304" loading="lazy" alt="Robot gripper, left camera image"></figure>
+    </div>
+    <div class="gc-column">
+      <figure><figcaption>StereoVLM-2B</figcaption><img src="assets/gripper-cloud/ours.webp" width="645" height="304" loading="lazy" alt="Robot gripper, StereoVLM-2B depth map"></figure>
+      <figure><figcaption>StereoVLM-2B</figcaption><div class="gc-viewport"><canvas data-model="ours" tabindex="0" aria-label="StereoVLM-2B point cloud. Drag to orbit or shift-drag to pan. Arrow keys rotate."></canvas><span class="gc-rotate-cue" aria-hidden="true"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m16 4 7 4-7 4-7-4 7-4Zm-7 4v8l7 4 7-4V8m-7 4v8"/><path d="M6 15c-2 1-3 2.4-3 3.8 0 3.3 5.8 6 13 6s13-2.7 13-6c0-1.4-1-2.8-3-3.8M10.5 21.5l4.5 3.4-4.6 3.1"/></svg></span></div></figure>
+    </div>
+    <div class="gc-column">
+      <figure><figcaption>DepthVLM-4B</figcaption><img src="assets/gripper-cloud/dvlm.webp" width="645" height="304" loading="lazy" alt="Robot gripper, DepthVLM-4B depth map"></figure>
+      <figure><figcaption>DepthVLM-4B</figcaption><div class="gc-viewport"><canvas data-model="dvlm" tabindex="0" aria-label="DepthVLM-4B point cloud. Drag to orbit or shift-drag to pan. Arrow keys rotate."></canvas><span class="gc-rotate-cue" aria-hidden="true"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m16 4 7 4-7 4-7-4 7-4Zm-7 4v8l7 4 7-4V8m-7 4v8"/><path d="M6 15c-2 1-3 2.4-3 3.8 0 3.3 5.8 6 13 6s13-2.7 13-6c0-1.4-1-2.8-3-3.8M10.5 21.5l4.5 3.4-4.6 3.1"/></svg></span></div></figure>
+    </div>
+    <div class="gc-column">
+      <figure><figcaption>DepthLM-13B</figcaption><img src="assets/gripper-cloud/dlm.webp" width="645" height="304" loading="lazy" alt="Robot gripper, DepthLM-13B depth map"></figure>
+      <figure><figcaption>DepthLM-13B</figcaption><div class="gc-viewport"><canvas data-model="dlm" tabindex="0" aria-label="DepthLM-13B point cloud. Drag to orbit or shift-drag to pan. Arrow keys rotate."></canvas><span class="gc-rotate-cue" aria-hidden="true"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m16 4 7 4-7 4-7-4 7-4Zm-7 4v8l7 4 7-4V8m-7 4v8"/><path d="M6 15c-2 1-3 2.4-3 3.8 0 3.3 5.8 6 13 6s13-2.7 13-6c0-1.4-1-2.8-3-3.8M10.5 21.5l4.5 3.4-4.6 3.1"/></svg></span></div></figure>
+    </div>
+  </div>
+</div>
+<div class="gc-cloud" data-scene="table" role="group" id="gc-panel-table" aria-label="Checkered table" hidden>
+  <div class="gc-pair">
+    <div class="gc-column">
+      <figure><figcaption>Reference depth</figcaption><img src="assets/gripper-cloud/more/table/ref.webp" width="645" height="304" loading="lazy" alt="Checkered table, reference depth"></figure>
+      <figure><figcaption>Left RGB image</figcaption><img src="assets/gripper-cloud/more/table/left.webp" width="645" height="304" loading="lazy" alt="Checkered table, left camera image"></figure>
+    </div>
+    <div class="gc-column">
+      <figure><figcaption>StereoVLM-2B</figcaption><img src="assets/gripper-cloud/more/table/ours.webp" width="645" height="304" loading="lazy" alt="Checkered table, StereoVLM-2B depth map"></figure>
+      <figure><figcaption>StereoVLM-2B</figcaption><div class="gc-viewport"><canvas data-model="ours" tabindex="0" aria-label="StereoVLM-2B point cloud. Drag to orbit or shift-drag to pan. Arrow keys rotate."></canvas><span class="gc-rotate-cue" aria-hidden="true"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m16 4 7 4-7 4-7-4 7-4Zm-7 4v8l7 4 7-4V8m-7 4v8"/><path d="M6 15c-2 1-3 2.4-3 3.8 0 3.3 5.8 6 13 6s13-2.7 13-6c0-1.4-1-2.8-3-3.8M10.5 21.5l4.5 3.4-4.6 3.1"/></svg></span></div></figure>
+    </div>
+    <div class="gc-column">
+      <figure><figcaption>DepthVLM-4B</figcaption><img src="assets/gripper-cloud/more/table/dvlm.webp" width="645" height="304" loading="lazy" alt="Checkered table, DepthVLM-4B depth map"></figure>
+      <figure><figcaption>DepthVLM-4B</figcaption><div class="gc-viewport"><canvas data-model="dvlm" tabindex="0" aria-label="DepthVLM-4B point cloud. Drag to orbit or shift-drag to pan. Arrow keys rotate."></canvas><span class="gc-rotate-cue" aria-hidden="true"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m16 4 7 4-7 4-7-4 7-4Zm-7 4v8l7 4 7-4V8m-7 4v8"/><path d="M6 15c-2 1-3 2.4-3 3.8 0 3.3 5.8 6 13 6s13-2.7 13-6c0-1.4-1-2.8-3-3.8M10.5 21.5l4.5 3.4-4.6 3.1"/></svg></span></div></figure>
+    </div>
+    <div class="gc-column">
+      <figure><figcaption>DepthLM-13B</figcaption><img src="assets/gripper-cloud/more/table/dlm.webp" width="645" height="304" loading="lazy" alt="Checkered table, DepthLM-13B depth map"></figure>
+      <figure><figcaption>DepthLM-13B</figcaption><div class="gc-viewport"><canvas data-model="dlm" tabindex="0" aria-label="DepthLM-13B point cloud. Drag to orbit or shift-drag to pan. Arrow keys rotate."></canvas><span class="gc-rotate-cue" aria-hidden="true"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m16 4 7 4-7 4-7-4 7-4Zm-7 4v8l7 4 7-4V8m-7 4v8"/><path d="M6 15c-2 1-3 2.4-3 3.8 0 3.3 5.8 6 13 6s13-2.7 13-6c0-1.4-1-2.8-3-3.8M10.5 21.5l4.5 3.4-4.6 3.1"/></svg></span></div></figure>
+    </div>
+  </div>
+</div>
+<div class="gc-cloud" data-scene="drawer" role="group" id="gc-panel-drawer" aria-label="Shelf" hidden>
+  <div class="gc-pair">
+    <div class="gc-column">
+      <figure><figcaption>Reference depth</figcaption><img src="assets/gripper-cloud/more/drawer/ref.webp" width="645" height="304" loading="lazy" alt="Shelf, reference depth"></figure>
+      <figure><figcaption>Left RGB image</figcaption><img src="assets/gripper-cloud/more/drawer/left.webp" width="645" height="304" loading="lazy" alt="Shelf, left camera image"></figure>
+    </div>
+    <div class="gc-column">
+      <figure><figcaption>StereoVLM-2B</figcaption><img src="assets/gripper-cloud/more/drawer/ours.webp" width="645" height="304" loading="lazy" alt="Shelf, StereoVLM-2B depth map"></figure>
+      <figure><figcaption>StereoVLM-2B</figcaption><div class="gc-viewport"><canvas data-model="ours" tabindex="0" aria-label="StereoVLM-2B point cloud. Drag to orbit or shift-drag to pan. Arrow keys rotate."></canvas><span class="gc-rotate-cue" aria-hidden="true"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m16 4 7 4-7 4-7-4 7-4Zm-7 4v8l7 4 7-4V8m-7 4v8"/><path d="M6 15c-2 1-3 2.4-3 3.8 0 3.3 5.8 6 13 6s13-2.7 13-6c0-1.4-1-2.8-3-3.8M10.5 21.5l4.5 3.4-4.6 3.1"/></svg></span></div></figure>
+    </div>
+    <div class="gc-column">
+      <figure><figcaption>DepthVLM-4B</figcaption><img src="assets/gripper-cloud/more/drawer/dvlm.webp" width="645" height="304" loading="lazy" alt="Shelf, DepthVLM-4B depth map"></figure>
+      <figure><figcaption>DepthVLM-4B</figcaption><div class="gc-viewport"><canvas data-model="dvlm" tabindex="0" aria-label="DepthVLM-4B point cloud. Drag to orbit or shift-drag to pan. Arrow keys rotate."></canvas><span class="gc-rotate-cue" aria-hidden="true"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m16 4 7 4-7 4-7-4 7-4Zm-7 4v8l7 4 7-4V8m-7 4v8"/><path d="M6 15c-2 1-3 2.4-3 3.8 0 3.3 5.8 6 13 6s13-2.7 13-6c0-1.4-1-2.8-3-3.8M10.5 21.5l4.5 3.4-4.6 3.1"/></svg></span></div></figure>
+    </div>
+    <div class="gc-column">
+      <figure><figcaption>DepthLM-13B</figcaption><img src="assets/gripper-cloud/more/drawer/dlm.webp" width="645" height="304" loading="lazy" alt="Shelf, DepthLM-13B depth map"></figure>
+      <figure><figcaption>DepthLM-13B</figcaption><div class="gc-viewport"><canvas data-model="dlm" tabindex="0" aria-label="DepthLM-13B point cloud. Drag to orbit or shift-drag to pan. Arrow keys rotate."></canvas><span class="gc-rotate-cue" aria-hidden="true"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m16 4 7 4-7 4-7-4 7-4Zm-7 4v8l7 4 7-4V8m-7 4v8"/><path d="M6 15c-2 1-3 2.4-3 3.8 0 3.3 5.8 6 13 6s13-2.7 13-6c0-1.4-1-2.8-3-3.8M10.5 21.5l4.5 3.4-4.6 3.1"/></svg></span></div></figure>
+    </div>
+  </div>
+</div>
+<div class="gc-dots" role="group" aria-label="Choose a scene">
+  <button type="button" aria-controls="gc-panel-work-surface" aria-label="Craft table" aria-current="true"><span class="scene-hash" aria-hidden="true">#</span>Craft table</button>
+  <button type="button" aria-controls="gc-panel-gripper" aria-label="Robot gripper"><span class="scene-hash" aria-hidden="true">#</span>Robot gripper</button>
+  <button type="button" aria-controls="gc-panel-table" aria-label="Checkered table"><span class="scene-hash" aria-hidden="true">#</span>Checkered table</button>
+  <button type="button" aria-controls="gc-panel-drawer" aria-label="Shelf"><span class="scene-hash" aria-hidden="true">#</span>Shelf</button>
+</div>
+    </div></section>
+<section class="article-section comparison-section" id="single-view" aria-labelledby="pd-title">
+  <div class="reading"><p class="result-description"><strong id="pd-title">Single-view depth after stereo training.</strong> StereoVLM-2B can also estimate depth from the left image alone. With both views, the same model recovers finer geometric detail.</p></div>
+  <div class="figure-block">
+    <div class="pd-viewer">
+      <div class="pd-pair" data-scene="gripper" role="group" aria-labelledby="pd-name-gripper">
+        <h3 id="pd-name-gripper"><span class="scene-hash" aria-hidden="true">#</span>Robot gripper</h3>
+        <figure><img src="assets/paired-depth/gripper-rgb.webp" width="648" height="307" loading="lazy" alt="Robot gripper, left camera image"><figcaption>Left RGB image</figcaption></figure>
+        <figure><div class="pd-maps" data-compare="input">
+          <div class="pd-layer pd-right"><img class="pd-mono" src="assets/paired-depth/gripper-mono.webp" width="648" height="307" loading="lazy" alt="Robot gripper, depth predicted from the left image alone"><span class="pd-label">Mono</span></div>
+          <div class="pd-layer pd-left"><img class="pd-stereo" src="assets/paired-depth/gripper-stereo.webp" width="648" height="307" loading="lazy" alt="Robot gripper, depth predicted from the stereo pair"><span class="pd-label">Stereo</span></div>
+          <input class="pd-slider" type="range" min="0" max="100" value="50" step="1" aria-label="StereoVLM stereo versus monocular divider for Robot gripper" hidden>
+          <span class="pd-divider" aria-hidden="true"><span class="pd-grip">‹ ›</span></span>
+        </div><figcaption>StereoVLM</figcaption></figure>
+      </div>
+      <div class="pd-pair" data-scene="checkered-table" role="group" aria-labelledby="pd-name-checkered-table">
+        <h3 id="pd-name-checkered-table"><span class="scene-hash" aria-hidden="true">#</span>Checkered table</h3>
+        <figure><img src="assets/paired-depth/checkered-table-rgb.webp" width="648" height="307" loading="lazy" alt="Checkered table, left camera image"><figcaption>Left RGB image</figcaption></figure>
+        <figure><div class="pd-maps" data-compare="input">
+          <div class="pd-layer pd-right"><img class="pd-mono" src="assets/paired-depth/checkered-table-mono.webp" width="648" height="307" loading="lazy" alt="Checkered table, depth predicted from the left image alone"><span class="pd-label">Mono</span></div>
+          <div class="pd-layer pd-left"><img class="pd-stereo" src="assets/paired-depth/checkered-table-stereo.webp" width="648" height="307" loading="lazy" alt="Checkered table, depth predicted from the stereo pair"><span class="pd-label">Stereo</span></div>
+          <input class="pd-slider" type="range" min="0" max="100" value="50" step="1" aria-label="StereoVLM stereo versus monocular divider for Checkered table" hidden>
+          <span class="pd-divider" aria-hidden="true"><span class="pd-grip">‹ ›</span></span>
+        </div><figcaption>StereoVLM</figcaption></figure>
+      </div>
+      <div class="pd-pair" data-scene="work-surface" role="group" aria-labelledby="pd-name-work-surface">
+        <h3 id="pd-name-work-surface"><span class="scene-hash" aria-hidden="true">#</span>Craft table</h3>
+        <figure><img src="assets/paired-depth/work-surface-rgb.webp" width="648" height="307" loading="lazy" alt="Craft table, left camera image"><figcaption>Left RGB image</figcaption></figure>
+        <figure><div class="pd-maps" data-compare="input">
+          <div class="pd-layer pd-right"><img class="pd-mono" src="assets/paired-depth/work-surface-mono.webp" width="648" height="307" loading="lazy" alt="Craft table, depth predicted from the left image alone"><span class="pd-label">Mono</span></div>
+          <div class="pd-layer pd-left"><img class="pd-stereo" src="assets/paired-depth/work-surface-stereo.webp" width="648" height="307" loading="lazy" alt="Craft table, depth predicted from the stereo pair"><span class="pd-label">Stereo</span></div>
+          <input class="pd-slider" type="range" min="0" max="100" value="50" step="1" aria-label="StereoVLM stereo versus monocular divider for Craft table" hidden>
+          <span class="pd-divider" aria-hidden="true"><span class="pd-grip">‹ ›</span></span>
+        </div><figcaption>StereoVLM</figcaption></figure>
+      </div>
+      <div class="pd-pair" data-scene="drawer" role="group" aria-labelledby="pd-name-drawer">
+        <h3 id="pd-name-drawer"><span class="scene-hash" aria-hidden="true">#</span>Open drawer</h3>
+        <figure><img src="assets/paired-depth/drawer-rgb.webp" width="648" height="307" loading="lazy" alt="Open drawer, left camera image"><figcaption>Left RGB image</figcaption></figure>
+        <figure><div class="pd-maps" data-compare="input">
+          <div class="pd-layer pd-right"><img class="pd-mono" src="assets/paired-depth/drawer-mono.webp" width="648" height="307" loading="lazy" alt="Open drawer, depth predicted from the left image alone"><span class="pd-label">Mono</span></div>
+          <div class="pd-layer pd-left"><img class="pd-stereo" src="assets/paired-depth/drawer-stereo.webp" width="648" height="307" loading="lazy" alt="Open drawer, depth predicted from the stereo pair"><span class="pd-label">Stereo</span></div>
+          <input class="pd-slider" type="range" min="0" max="100" value="50" step="1" aria-label="StereoVLM stereo versus monocular divider for Open drawer" hidden>
+          <span class="pd-divider" aria-hidden="true"><span class="pd-grip">‹ ›</span></span>
+        </div><figcaption>StereoVLM</figcaption></figure>
+      </div>
+    </div>
+  </div>
+</section>
+</section>
+
+    <!-- Stereo3D-Bench -->
+    <section class="section" id="benchmark" aria-labelledby="benchmark-title">
+      <div class="container">
+        <h2 class="section-title" id="benchmark-title">Stereo3D-Bench</h2>
+        <p class="section-lead bench-lead">Existing spatial evaluations lack calibrated stereo constraints, leaving it unclear whether VLM predictions are grounded in cross-view geometry or semantic priors, and whether binocular cues transfer to language-grounded 3D reasoning. To evaluate this progression, <strong>Stereo3D-Bench</strong> comprises <strong>94,546</strong> question–answer pairs across <strong>eight tasks</strong> and <strong>three levels</strong> of stereo understanding, built from DROID, Xperience-10M, FSD, and RoboCasa.</p>
+
+        <div class="bench-explorer">
+          <nav class="bench-rail" role="tablist" aria-orientation="vertical" aria-label="Stereo3D-Bench tasks">
+            <div class="bench-rail-group">
+              <div class="bench-rail-heading">Point-Level Geometry</div>
+              <button type="button" class="bench-rail-item" role="tab" data-tid="T1" aria-selected="false"><span class="rail-tid">T1</span><span>Correspondence</span></button>
+              <button type="button" class="bench-rail-item" role="tab" data-tid="T2" aria-selected="false"><span class="rail-tid">T2</span><span>Disparity</span></button>
+              <button type="button" class="bench-rail-item" role="tab" data-tid="T3" aria-selected="false"><span class="rail-tid">T3</span><span>Metric Depth</span></button>
+            </div>
+            <div class="bench-rail-group">
+              <div class="bench-rail-heading">Object-Level Geometry</div>
+              <button type="button" class="bench-rail-item" role="tab" data-tid="T4" aria-selected="false"><span class="rail-tid">T4</span><span>Correspondence</span></button>
+              <button type="button" class="bench-rail-item" role="tab" data-tid="T5" aria-selected="false"><span class="rail-tid">T5</span><span>Disparity</span></button>
+              <button type="button" class="bench-rail-item" role="tab" data-tid="T6" aria-selected="false"><span class="rail-tid">T6</span><span>Metric Depth</span></button>
+            </div>
+            <div class="bench-rail-group">
+              <div class="bench-rail-heading">Object-Level Spatial Reasoning</div>
+              <button type="button" class="bench-rail-item" role="tab" data-tid="T7" aria-selected="true"><span class="rail-tid">T7</span><span>3D Object Grounding</span></button>
+              <button type="button" class="bench-rail-item" role="tab" data-tid="T8" aria-selected="false"><span class="rail-tid">T8</span><span>Task-Target Grounding</span></button>
+            </div>
+          </nav>
+
+          <div class="bench-stage">
+            <div id="point-qa" hidden>
+              <div class="bench-pair">
+                <div class="bench-view stereo-padding-crop">
+                  <img src="assets/scene-left.webp" width="800" height="320" loading="lazy" alt="DROID left observation with queried geometric point">
+                  <svg viewBox="0 0 800 320" preserveAspectRatio="none" aria-hidden="true"><circle class="qa-point" cx="329" cy="243" r="6.5"/></svg>
+                  <span class="view-badge">Left</span>
+                </div>
+                <div class="bench-view stereo-padding-crop">
+                  <img src="assets/scene-right.webp" width="800" height="320" loading="lazy" alt="DROID right observation with reference correspondence">
+                  <svg viewBox="0 0 800 320" preserveAspectRatio="none" aria-hidden="true"><circle class="qa-point" cx="277.04051208496094" cy="243.0" r="6.5"/></svg>
+                  <span class="view-badge">Right</span>
+                </div>
+              </div>
+            </div>
+
+            <div id="object-qa" hidden>
+              <div class="bench-pair">
+                <div class="bench-view stereo-padding-crop">
+                  <img src="assets/droid-object-left.jpg" width="800" height="320" loading="lazy" alt="Left DROID image with orange cup">
+                  <svg viewBox="0 0 800 320" preserveAspectRatio="none" aria-hidden="true"><rect x="397" y="180" width="64" height="76"/></svg>
+                  <span class="view-badge">Left</span>
+                </div>
+                <div class="bench-view stereo-padding-crop">
+                  <img src="assets/droid-object-right.jpg" width="800" height="320" loading="lazy" alt="Right DROID image with orange cup">
+                  <svg viewBox="0 0 800 320" preserveAspectRatio="none" aria-hidden="true"><rect x="301" y="180" width="64" height="76"/></svg>
+                  <span class="view-badge">Right</span>
+                </div>
+              </div>
+            </div>
+
+            <div id="reasoning-qa">
+              <div class="bench-pair">
+                <div class="bench-view stereo-padding-crop">
+                  <img src="assets/reasoning-left.jpg" width="800" height="320" loading="lazy" alt="Left camera view of checkered tabletop">
+                  <svg viewBox="0 0 800 320" preserveAspectRatio="none" aria-hidden="true"><g class="toaster-box">
+                    <polygon class="obb-face" points="491.272,170.322 496.914,120.084 431.496,128.466 430.797,181.508"/>
+                    <path class="obb-rear" d="M 474.447 159.086 L 478.279 112.978 M 474.447 159.086 L 491.272 170.322 M 474.447 159.086 L 418.831 168.474"/>
+                    <path class="obb-outline obb-side-outline" d="M 478.279 112.978 L 496.914 120.084 M 478.279 112.978 L 418.506 119.995 M 418.831 168.474 L 418.506 119.995 M 418.831 168.474 L 430.797 181.508 M 418.506 119.995 L 431.496 128.466"/>
+                    <path class="obb-side" d="M 478.279 112.978 L 496.914 120.084 M 478.279 112.978 L 418.506 119.995 M 418.831 168.474 L 418.506 119.995 M 418.831 168.474 L 430.797 181.508 M 418.506 119.995 L 431.496 128.466"/>
+                    <path class="obb-outline obb-front-outline" d="M 491.272 170.322 L 496.914 120.084 M 491.272 170.322 L 430.797 181.508 M 496.914 120.084 L 431.496 128.466 M 430.797 181.508 L 431.496 128.466"/>
+                    <path class="obb-front" d="M 491.272 170.322 L 496.914 120.084 M 491.272 170.322 L 430.797 181.508 M 496.914 120.084 L 431.496 128.466 M 430.797 181.508 L 431.496 128.466"/>
+                  </g></svg>
+                  <span class="view-badge">Left</span>
+                </div>
+                <div class="bench-view stereo-padding-crop">
+                  <img src="assets/reasoning-right.jpg" width="800" height="320" loading="lazy" alt="Right camera view of checkered tabletop">
+                  <svg viewBox="0 0 800 320" preserveAspectRatio="none" aria-hidden="true"><g class="toaster-box">
+                    <polygon class="obb-face" points="455.896,170.322 458.618,120.084 390.306,128.466 392.966,181.508"/>
+                    <path class="obb-rear" d="M 442.326 159.086 L 443.769 112.978 M 442.326 159.086 L 455.896 170.322 M 442.326 159.086 L 384.699 168.474"/>
+                    <path class="obb-outline obb-side-outline" d="M 443.769 112.978 L 458.618 120.084 M 443.769 112.978 L 381.663 119.995 M 384.699 168.474 L 381.663 119.995 M 384.699 168.474 L 392.966 181.508 M 381.663 119.995 L 390.306 128.466"/>
+                    <path class="obb-side" d="M 443.769 112.978 L 458.618 120.084 M 443.769 112.978 L 381.663 119.995 M 384.699 168.474 L 381.663 119.995 M 384.699 168.474 L 392.966 181.508 M 381.663 119.995 L 390.306 128.466"/>
+                    <path class="obb-outline obb-front-outline" d="M 455.896 170.322 L 458.618 120.084 M 455.896 170.322 L 392.966 181.508 M 458.618 120.084 L 390.306 128.466 M 392.966 181.508 L 390.306 128.466"/>
+                    <path class="obb-front" d="M 455.896 170.322 L 458.618 120.084 M 455.896 170.322 L 392.966 181.508 M 458.618 120.084 L 390.306 128.466 M 392.966 181.508 L 390.306 128.466"/>
+                  </g></svg>
+                  <span class="view-badge">Right</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="bench-spec" aria-live="polite">
+              <div class="bench-spec-row">
+                <span class="bench-spec-key">Query</span>
+                <p class="bench-q-body" id="bench-q-body"></p>
+                <span class="bench-calib-note" id="bench-calib-note" hidden></span>
+              </div>
+              <div class="bench-spec-row">
+                <span class="bench-spec-key">Answer</span>
+                <p class="bench-a-body" id="bench-a-body"></p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Main Experiments -->
+    <section class="section" id="results" aria-labelledby="results-title">
+      <div class="container">
+        <h2 class="section-title" id="results-title">Main Experiments</h2>
+        <p class="section-lead"><strong>StereoVLM outperforms frontier general-purpose VLMs and specialized monocular depth VLMs.</strong> On Stereo3D-Bench, StereoVLM-8B achieves 95.17% point-level depth accuracy (δ₁) and a 66.98 object-level average.</p>
+
+        <div class="table-scroll">
+          <table class="results-table">
+            <caption>Main-split results on Stereo3D-Bench.</caption>
+            <thead>
+              <tr>
+                <th rowspan="2" scope="col">Model</th>
+                <th colspan="3" scope="colgroup">Point-Level Geometry</th>
+                <th colspan="6" scope="colgroup">Object-Level Tasks</th>
+              </tr>
+              <tr>
+                <th scope="col">Corr.<small>MAE ↓</small></th>
+                <th scope="col">Disp.<small>MAE ↓</small></th>
+                <th scope="col">Depth<small>δ₁ ↑</small></th>
+                <th scope="col">Avg. ↑</th>
+                <th scope="col">Corr.<small>mIoU ↑</small></th>
+                <th scope="col">Disp.<small>Acc@2px ↑</small></th>
+                <th scope="col">Depth<small>δ₁ ↑</small></th>
+                <th scope="col">3D Box<small>mIoU ↑</small></th>
+                <th scope="col">Target<small>Joint@0.25 ↑</small></th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr class="model-group"><th colspan="10" scope="rowgroup">General-Purpose VLMs</th></tr>
+              <tr><th scope="row">Qwen3-VL-2B</th><td>73.37</td><td>66.92</td><td>16.11</td><td>7.17</td><td>22.89</td><td>0.62</td><td>12.32</td><td>0.00</td><td>0.00</td></tr>
+              <tr><th scope="row">Qwen3-VL-8B</th><td>46.87</td><td>41.25</td><td>21.47</td><td>9.12</td><td>24.14</td><td>1.23</td><td>20.11</td><td>0.12</td><td>0.00</td></tr>
+              <tr><th scope="row">GPT-5.6 Sol</th><td>28.03</td><td>26.36</td><td>17.67</td><td>9.54</td><td>27.83</td><td>7.79</td><td>11.75</td><td>0.34</td><td>0.00</td></tr>
+              <tr><th scope="row">GPT-6 Astra</th><td>9.27</td><td>7.55</td><td>75.96</td><td>47.61</td><td>68.88</td><td>45.05</td><td>93.40</td><td>17.92</td><td>12.82</td></tr>
+            </tbody>
+            <tbody>
+              <tr class="model-group"><th colspan="10" scope="rowgroup">Monocular Depth VLMs</th></tr>
+              <tr><th scope="row">DepthLM-13B</th><td>—</td><td>—</td><td>28.40</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td></tr>
+              <tr><th scope="row">DepthVLM-4B</th><td>—</td><td>—</td><td>37.11</td><td>14.35</td><td>20.07</td><td>0.69</td><td>50.44</td><td>0.53</td><td>0.00</td></tr>
+            </tbody>
+            <tbody>
+              <tr class="model-group"><th colspan="10" scope="rowgroup">Binocular VLMs (Ours)</th></tr>
+              <tr class="our-model" data-model="2B"><th scope="row">StereoVLM-2B</th><td>4.09</td><td>4.12</td><td>94.51</td><td>64.43</td><td>86.06</td><td>53.92</td><td>97.39</td><td>36.06</td><td>48.72</td></tr>
+              <tr class="our-model" data-model="8B"><th scope="row">StereoVLM-8B</th><td>3.80</td><td>3.76</td><td>95.17</td><td>66.98</td><td>87.62</td><td>60.52</td><td>97.76</td><td>37.70</td><td>51.28</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Unified Binocular & Calibration Verification -->
+        <div class="experiment-block">
+          <p class="section-lead verification-lead"><strong>StereoVLM grounds its predictions in binocular cues rather than semantic priors or extra visual tokens.</strong> Perturbing the right view drops depth accuracy from <strong>94.51%</strong> to <strong>7.40%</strong> on duplicated views, while varying the supplied baseline <i>B</i>/<i>B</i><sub>0</sub> from <strong>0.6×</strong> to <strong>1.5×</strong> on fixed stereo pairs scales predicted depth linearly along <i>Z</i> = <i>f</i><sub>x</sub><i>B</i>/<i>d</i>.</p>
+
+          <div class="two-col-tables is-aligned-pair">
+            <div class="mini-table-wrap">
+              <h3>Right-view interventions</h3>
+              <div class="ablation-scroll">
+                <table class="ablation-table">
+                  <thead>
+                    <tr><th>Intervention</th><th>Disp. MAE ↓</th><th>Depth δ₁ ↑</th><th>Obj. Avg. ↑</th></tr>
+                  </thead>
+                  <tbody>
+                    <tr><th scope="row">Single left (Iₗ)</th><td>9.07</td><td>80.82</td><td>40.26</td></tr>
+                    <tr><th scope="row">Duplicated left (Iₗ, Iₗ)</th><td>32.85</td><td>7.40</td><td>8.18</td></tr>
+                    <tr><th scope="row">Zero right (Iₗ, 0)</th><td>9.31</td><td>79.70</td><td>39.81</td></tr>
+                    <tr><th scope="row">Shuffled right (Iₗ, Iᵣ′)</th><td>12.22</td><td>70.16</td><td>32.49</td></tr>
+                    <tr class="best-row"><th scope="row">Correct stereo (Iₗ, Iᵣ)</th><td>4.12</td><td>94.51</td><td>64.43</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <div class="mini-table-wrap">
+              <h3>Baseline calibration scaling</h3>
+              <div class="baseline-frame" role="group" aria-label="Predicted depth ratio versus supplied baseline multiplier on DROID and In-house Robot">
+              <div class="baseline-head">
+                <span class="baseline-title">Depth Ratio <small>Ẑ(B) / Ẑ(B₀)</small></span>
+                <span class="baseline-legend" aria-hidden="true">
+                  <span class="bl-key is-median"><i></i>Median</span>
+                  <span class="bl-key is-band"><i></i>10–90%</span>
+                  <span class="bl-key is-ideal"><i></i>Ideal</span>
+                </span>
+              </div>
+              <svg class="baseline-svg" viewBox="0 0 502 170" role="img" aria-label="Median predicted depth ratio scales linearly from 0.61 to 1.44 on DROID and from 0.65 to 1.52 on In-house Robot as supplied baseline varies from 0.6x to 1.5x">
+                <g class="bl-grid">
+                  <line x1="36" y1="22" x2="242" y2="22"/><line x1="284" y1="22" x2="490" y2="22"/>
+                  <line x1="36" y1="44" x2="242" y2="44"/><line x1="284" y1="44" x2="490" y2="44"/>
+                  <line x1="36" y1="66" x2="242" y2="66"/><line x1="284" y1="66" x2="490" y2="66"/>
+                  <line x1="36" y1="88" x2="242" y2="88"/><line x1="284" y1="88" x2="490" y2="88"/>
+                  <line x1="36" y1="110" x2="242" y2="110"/><line x1="284" y1="110" x2="490" y2="110"/>
+                </g>
+                <g class="bl-axes">
+                  <path d="M36 20V134H242 M284 20V134H490"/>
+                  <path d="M36 134v3 M81.78 134v3 M127.56 134v3 M173.33 134v3 M242 134v3 M284 134v3 M329.78 134v3 M375.56 134v3 M421.33 134v3 M490 134v3"/>
+                </g>
+                <g class="bl-yticks">
+                  <text x="30" y="25.2">1.6</text>
+                  <text x="30" y="47.2">1.4</text>
+                  <text x="30" y="69.2">1.2</text>
+                  <text x="30" y="91.2">1.0</text>
+                  <text x="30" y="113.2">0.8</text>
+                  <text x="30" y="135.2">0.6</text>
+                </g>
+
+                <g class="bl-series is-droid">
+                  <rect x="112" y="7.2" width="10" height="2.4" rx="1" class="bl-swatch"/>
+                  <text x="126" y="11.8" class="bl-panel-label">DROID</text>
+                  <polygon class="bl-band" points="36.0,127.33 81.78,107.4 104.67,96.21 127.56,88.0 150.44,72.14 173.33,61.39 242.0,33.0 242.0,48.0 173.33,73.08 150.44,82.05 127.56,88.0 104.67,104.5 81.78,116.09 36.0,134.31"/>
+                  <path class="bl-ideal" d="M36.0 132.0 L242.0 33.0"/>
+                  <polyline class="bl-curve" points="36.0,131.27 81.78,112.44 104.67,100.95 127.56,88.0 150.44,77.37 173.33,67.57 242.0,39.8"/>
+                  <circle cx="36.0" cy="131.27" r="2.3"/><circle cx="81.78" cy="112.44" r="2.3"/><circle cx="104.67" cy="100.95" r="2.3"/><circle cx="127.56" cy="88.0" r="2.3"/><circle cx="150.44" cy="77.37" r="2.3"/><circle cx="173.33" cy="67.57" r="2.3"/><circle cx="242.0" cy="39.8" r="2.3"/>
+                </g>
+
+                <g class="bl-series is-iron">
+                  <rect x="338" y="7.2" width="10" height="2.4" rx="1" class="bl-swatch"/>
+                  <text x="352" y="11.8" class="bl-panel-label">In-house Robot</text>
+                  <polygon class="bl-band" points="284.0,123.41 329.78,104.95 352.67,88.0 375.56,88.0 398.44,68.93 421.33,62.87 490.0,24.84 490.0,38.72 421.33,72.0 398.44,77.29 375.56,88.0 352.67,94.47 329.78,111.2 284.0,129.58"/>
+                  <path class="bl-ideal" d="M284.0 132.0 L490.0 33.0"/>
+                  <polyline class="bl-curve" points="284.0,126.11 329.78,107.97 352.67,91.4 375.56,88.0 398.44,73.31 421.33,67.52 490.0,30.83"/>
+                  <circle cx="284.0" cy="126.11" r="2.3"/><circle cx="329.78" cy="107.97" r="2.3"/><circle cx="352.67" cy="91.4" r="2.3"/><circle cx="375.56" cy="88.0" r="2.3"/><circle cx="398.44" cy="73.31" r="2.3"/><circle cx="421.33" cy="67.52" r="2.3"/><circle cx="490.0" cy="30.83" r="2.3"/>
+                </g>
+
+                <g class="bl-xticks">
+                  <text x="36.0" y="147">0.6</text><text x="81.78" y="147">0.8</text><text x="127.56" y="147">1.0</text><text x="173.33" y="147">1.2</text><text x="242.0" y="147">1.5</text>
+                  <text x="284.0" y="147">0.6</text><text x="329.78" y="147">0.8</text><text x="375.56" y="147">1.0</text><text x="421.33" y="147">1.2</text><text x="490.0" y="147">1.5</text>
+                </g>
+                <text x="263" y="165.5" class="bl-xtitle">Baseline Multiplier B / B₀</text>
+              </svg>
+            </div>
+          </div>
+          </div>
+        </div>
+
+        <!-- Unified Downstream Transfer -->
+        <div class="experiment-block">
+          <p class="section-lead verification-lead"><strong>Hierarchical stereo supervision transfers to both spatial reasoning and robotic manipulation.</strong> Adding stereo instruction tuning improves average accuracy by <strong>+3.54</strong> points across five spatial benchmarks (from <strong>47.94</strong> to <strong>51.48</strong>) and raises RoboCasa manipulation success by <strong>+4.3 pp</strong> (from <strong>38.1%</strong> to <strong>42.4%</strong>).</p>
+
+          <div class="two-col-tables is-aligned-pair">
+            <div class="mini-table-wrap">
+              <h3>Spatial reasoning transfer</h3>
+              <div class="ablation-scroll">
+                <table class="ablation-table">
+                  <thead>
+                    <tr><th>Stereo</th><th>Omni3D</th><th>DA-2K</th><th>OmniSpatial</th><th>MindCube</th><th>VSI-Bench</th><th>Avg.</th></tr>
+                  </thead>
+                  <tbody>
+                    <tr><th scope="row">—</th><td>23.95</td><td>73.79</td><td>40.18</td><td>44.86</td><td>56.94</td><td>47.94</td></tr>
+                    <tr class="best-row"><th scope="row">✓</th><td>32.16 <span class="gain-inline">+8.21</span></td><td>76.16 <span class="gain-inline">+2.37</span></td><td>42.66 <span class="gain-inline">+2.48</span></td><td>48.57 <span class="gain-inline">+3.71</span></td><td>57.86 <span class="gain-inline">+0.92</span></td><td>51.48 <span class="gain-inline">+3.54</span></td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <div class="mini-table-wrap">
+              <h3>RoboCasa manipulation</h3>
+              <div class="ablation-scroll">
+                <table class="ablation-table">
+                  <thead>
+                    <tr><th>Model</th><th>General</th><th>Stereo</th><th>Success (%) ↑</th></tr>
+                  </thead>
+                  <tbody>
+                    <tr><th scope="row">Qwen3-VL-2B</th><td>—</td><td>—</td><td>34.9</td></tr>
+                    <tr><th scope="row">Qwen3-VL-2B</th><td>✓</td><td>—</td><td>38.1</td></tr>
+                    <tr class="best-row"><th scope="row">StereoVLM-2B</th><td>✓</td><td>✓</td><td>42.4</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- BibTeX -->
+    <section class="section" id="citation" aria-labelledby="citation-title">
+      <div class="reading">
+        <h2 class="section-title" id="citation-title">BibTeX</h2>
+        <p class="citation-lead">If you find StereoVLM or Stereo3D-Bench useful in your research, please cite our paper.</p>
         <div class="citation-block">
-          <div class="citation-toolbar"><span>BibTeX</span><button type="button" id="copy-citation" aria-label="Copy BibTeX citation">Copy <span aria-hidden="true">⧉</span></button></div>
-          <pre tabindex="0" aria-label="BibTeX citation"><code id="citation-code">@misc{stereovlm,
-  title  = {{StereoVLM}: Binocular Vision-Language Models
-            for Metric 3D Spatial Reasoning},
-  author = {Yan, Chi and Zhao, Guoyang and Yuan, Wentao
-            and Ge, Yixiao and Zhou, Yanning and Xu, Dan},
-  year          = {2026},
-  eprint        = {2611.27915},
-  archivePrefix = {arXiv},
-  primaryClass  = {cs.CV},
-  url           = {https://arxiv.org/abs/2611.27915}
+          <div class="citation-toolbar">
+            <span>BibTeX</span>
+            <button type="button" id="copy-citation" aria-label="Copy BibTeX citation">Copy ⧉</button>
+          </div>
+          <pre tabindex="0" aria-label="BibTeX citation"><code id="citation-code">@article{yan2026stereovlm,
+  title={StereoVLM: Binocular Vision-Language Models for Metric 3D Spatial Reasoning},
+  author={Yan, Chi and Zhao, Guoyang and Yuan, Wentao and Ge, Yixiao and Zhou, Yanning and Xu, Dan},
+  journal={arXiv preprint arXiv:2611.27915},
+  year={2026}
 }</code></pre>
         </div>
         <p class="citation-status" id="citation-status" role="status" aria-live="polite"></p>
       </div>
     </section>
   </main>
-  <footer class="site-footer"><div><span>StereoVLM · Binocular spatial intelligence</span><a href="https://xpeng-robotics.github.io/#research" target="_blank" rel="noopener">XPENG Robotics ↗</a></div></footer>
+
+  <footer class="site-footer">
+    <div>
+      <span>StereoVLM</span>
+      <a href="https://xpeng-robotics.github.io/#research" target="_blank" rel="noopener">XPENG Robotics ↗</a>
+    </div>
+  </footer>
 </body>
 </html>

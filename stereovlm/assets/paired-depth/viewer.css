@@ -1,0 +1,31 @@
+#single-view { scroll-margin-top: 88px; }
+.pd-viewer {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 24px 12px;
+  margin-top: 16px;
+  color: var(--ink);
+  font-family: var(--body);
+}
+.pd-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px 12px; }
+.pd-pair h3 { grid-column: 1 / -1; margin: 0; font: 600 15px/1.4 var(--body); }
+.pd-pair figure { margin: 0; min-width: 0; }
+.pd-pair img { display: block; width: 100%; height: auto; aspect-ratio: 648/307; }
+.pd-pair figcaption { margin: 5px 0 0; padding: 0; color: var(--muted); font: 500 13px/1.4 var(--body); text-align: left; text-transform: none; letter-spacing: normal; }
+@media (max-width: 720px) { .pd-viewer { grid-template-columns: 1fr; row-gap: 20px; } }
+.pd-maps { --split: 50%; position: relative; display: grid; isolation: isolate; overflow: hidden; }
+.pd-layer { grid-area: 1/1; position: relative; min-width: 0; pointer-events: none; }
+.pd-left { clip-path: inset(0 calc(100% - var(--split)) 0 0); }
+.pd-right { clip-path: inset(0 0 0 var(--split)); }
+.pd-label { position: absolute; top: 4px; padding: 1px 5px; color: #fff; background: rgba(18,18,18,.79); border-radius: 4px; font: 600 12px/1.45 var(--body); }
+.pd-left .pd-label { left: 4px; }
+.pd-right .pd-label { right: 4px; }
+.pd-divider { position: absolute; inset-block: 0; left: var(--split); width: 2px; background: #fff; transform: translateX(-50%); box-shadow: 0 0 3px #232323; pointer-events: none; }
+.pd-grip { display: none; position: absolute; top: 50%; left: 50%; transform: translate(-50%,-50%); width: 24px; height: 24px; place-items: center; border: 1px solid #555; border-radius: 50%; color: #222; background: #fff; font: 600 18px/1 var(--body); }
+.pd-slider:not([hidden]) + .pd-divider .pd-grip { display: grid; }
+.pd-slider { appearance: none; position: absolute; inset: 0; z-index: 2; opacity: 0; width: 100%; height: 100%; margin: 0; padding: 0; border: 0; cursor: ew-resize; touch-action: pan-y; direction: ltr; }
+.pd-slider::-webkit-slider-runnable-track { width: 100%; height: 100%; }
+.pd-slider::-webkit-slider-thumb { appearance: none; width: 1px; height: 100%; }
+.pd-slider::-moz-range-track { width: 100%; }
+.pd-slider::-moz-range-thumb { width: 1px; border: 0; }
+.pd-maps:focus-within { outline: 2px solid var(--accent); outline-offset: 2px; }
