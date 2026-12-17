@@ -1,170 +1,314 @@
 'use strict';
 
-// Results are transcribed from sec/5_exp.tex. These interactions present
-// manuscript evidence and dataset annotations; they do not perform inference.
-const evidence = {
-  generalization: {
-    ood: [51.00, 45.89, 74.92],
-    main: [77.91, 87.26, 91.07],
-    labels: ['Monocular depth', 'Binocular depth', 'Binocular disparity → depth']
+// Stereo3D-Bench: single-click T1-T8 left-rail taxonomy & clean booktabs spec.
+const benchTasks = {
+  T1: {
+    level: 'point',
+    question: 'Locate the corresponding pixel in the right view for left point (329, 243).',
+    calib: null,
+    answer: ['(277.04, 243.00) px'],
+    left: [329, 243],
+    right: [277.04051208496094, 243.0]
   },
-  interventions: {
-    labels: ['Duplicated left', 'Single left', 'Zero right', 'Shuffled right', 'Correct stereo'],
-    depth: [7.40, 80.82, 79.70, 70.16, 94.51],
-    object: [8.18, 40.26, 39.81, 32.49, 64.43]
+  T2: {
+    level: 'point',
+    question: 'Estimate the horizontal disparity of left point (546, 234) in pixels.',
+    calib: null,
+    answer: ['41.65 px'],
+    left: [546, 234],
+    right: [504.3473358154297, 234.0]
   },
-  transfer: [
-    ['Omni3D', 8.21], ['DA-2K', 2.37], ['OmniSpatial', 2.48],
-    ['MindCube', 3.71], ['VSI-Bench', 0.92]
-  ]
+  T3: {
+    level: 'point',
+    question: 'Estimate the optical-axis metric depth of left point (387, 262).',
+    calib: 'fx = 267 px, B = 0.120 m',
+    answer: ['0.582 m'],
+    left: [387, 262],
+    right: [331.88425064086914, 262.0]
+  },
+  T4: {
+    level: 'object',
+    question: 'Locate the orange plastic cup in the right view and return its 2D bounding box.',
+    calib: null,
+    answer: ['[301, 180, 365, 256] px']
+  },
+  T5: {
+    level: 'object',
+    question: 'Estimate the representative horizontal disparity of the orange plastic cup.',
+    calib: null,
+    answer: ['96.11 px']
+  },
+  T6: {
+    level: 'object',
+    question: 'Estimate the optical-axis metric depth of the orange plastic cup.',
+    calib: 'fx = 267 px, B = 0.120 m',
+    answer: ['0.334 m']
+  },
+  T7: {
+    level: 'reasoning',
+    question: 'Predict the label and 3D oriented bounding box of the silver toaster.',
+    calib: 'fx = 267 px, B = 0.120 m',
+    answer: ['Toaster', 'center (0.185, −0.048, 0.888) m', 'size (0.222, 0.104, 0.175) m']
+  },
+  T8: {
+    level: 'reasoning',
+    question: 'Identify the target for “open or close slidable objects” and its 3D OBB.',
+    calib: 'fx = 267 px, B = 0.120 m',
+    answer: ['Toaster', 'center (0.185, −0.048, 0.888) m', 'size (0.222, 0.104, 0.175) m']
+  }
 };
 
-function setPressed(buttons, selected) {
-  buttons.forEach(button => button.setAttribute('aria-pressed', String(button === selected)));
-}
+(() => {
+  const items = [...document.querySelectorAll('.bench-rail-item')];
+  const panels = {
+    point: document.getElementById('point-qa'),
+    object: document.getElementById('object-qa'),
+    reasoning: document.getElementById('reasoning-qa')
+  };
+  const qBody = document.getElementById('bench-q-body');
+  const calibNote = document.getElementById('bench-calib-note');
+  const aBody = document.getElementById('bench-a-body');
+  if (!items.length) return;
 
-// DROID reference annotations from the benchmark manifest.
-const realDemoExamples = {"correspondence": {"question": "In the left stereo image, identify the orange plastic cup. Then locate the same physical object in the right stereo image and return its bounding box. Answer with the right-image bounding box only.", "answer": "[301, 180, 365, 256]", "unit": "Right-image bounding box · pixels"}, "disparity": {"question": "For the orange plastic cup in the left stereo image, provide its representative left-to-right horizontal disparity in pixels. Answer with the numeric value only.", "answer": "96.11 px", "unit": "Horizontal disparity · pixels"}, "depth": {"question": "Stereo camera calibration for this displayed pair: fx=267 pixels, baseline=0.120103 meters.\nUsing the rectified stereo pair and the provided camera calibration, estimate the depth of the orange plastic cup in the left stereo image along the camera's optical axis. Answer with the numeric depth value in meters only.", "answer": "0.334 m", "unit": "Reference depth · left-camera optical axis"}};
-const demoButtons = [...document.querySelectorAll('[data-demo]')];
-demoButtons.forEach(button => button.addEventListener('click', () => {
-  setPressed(demoButtons, button);
-  const sample = realDemoExamples[button.dataset.demo];
-  document.getElementById('demo-question').textContent = sample.question;
-  document.getElementById('demo-answer').textContent = sample.answer;
-  document.getElementById('demo-unit').textContent = sample.unit;
-}));
+  function renderTask(tid) {
+    const task = benchTasks[tid] || benchTasks.T7;
+    items.forEach(btn => btn.setAttribute('aria-selected', String(btn.dataset.tid === tid)));
+    Object.entries(panels).forEach(([lvl, el]) => {
+      if (el) el.hidden = lvl !== task.level;
+    });
 
-const scaleButtons = [...document.querySelectorAll('[data-scale]')];
-scaleButtons.forEach(button => button.addEventListener('click', () => {
-  setPressed(scaleButtons, button);
-  document.querySelectorAll('[data-model]').forEach(row => {
-    row.classList.toggle('selected', row.dataset.model === button.dataset.scale);
+    if (task.level === 'point' && panels.point) {
+      panels.point.querySelectorAll('.qa-point').forEach((dot, index) => {
+        const [x, y] = index ? task.right : task.left;
+        dot.setAttribute('cx', x);
+        dot.setAttribute('cy', y);
+      });
+    }
+
+    if (qBody) qBody.textContent = task.question;
+    if (calibNote) {
+      calibNote.hidden = !task.calib;
+      calibNote.textContent = task.calib || '';
+    }
+    if (aBody) {
+      aBody.innerHTML = task.answer
+        .map((part, idx) => (idx === 0 ? `<span class="ans-primary">${part}</span>` : `<span>${part}</span>`))
+        .join('<span class="ans-sep">·</span>');
+    }
+  }
+
+  items.forEach((btn, idx) => {
+    btn.addEventListener('click', () => renderTask(btn.dataset.tid));
+    btn.addEventListener('keydown', e => {
+      if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return;
+      e.preventDefault();
+      const next = items[(idx + (e.key === 'ArrowDown' ? 1 : -1) + items.length) % items.length];
+      next.focus();
+      renderTask(next.dataset.tid);
+    });
   });
-}));
 
-function drawBars(element, labels, values, accentIndex, context) {
-  element.replaceChildren();
-  element.setAttribute('aria-label', context);
-  labels.forEach((label, index) => {
-    const row = document.createElement('div');
-    row.className = `bar-row${index === accentIndex ? ' accent' : ''}`;
-    const info = document.createElement('div');
-    info.className = 'bar-info';
-    const name = document.createElement('span');
-    name.textContent = label;
-    const value = document.createElement('span');
-    value.className = 'bar-value';
-    value.textContent = values[index].toFixed(2);
-    info.append(name, value);
-    const track = document.createElement('div');
-    track.className = 'bar-track';
-    track.setAttribute('aria-hidden', 'true');
-    const fill = document.createElement('div');
-    fill.className = 'bar-fill';
-    fill.style.width = `${values[index]}%`;
-    track.append(fill);
-    row.append(info, track);
-    element.append(row);
+  renderTask('T7');
+})();
+
+
+// Case carousel (Bulma-carousel style: 3 visible on desktop, 4-item infinite loop)
+(() => {
+  const carousel = document.querySelector('.case-carousel');
+  if (!carousel) return;
+  const track = carousel.querySelector('.slider-track');
+  const slides = Array.from(carousel.querySelectorAll('.slider-item'));
+  const dotsHost = carousel.querySelector('.slider-pagination');
+  if (!track || !slides.length || !dotsHost) return;
+
+  const total = slides.length;
+  let current = 0;
+  let animating = false;
+
+  function getVisibleCount() {
+    if (window.innerWidth <= 600) return 1;
+    if (window.innerWidth <= 900) return 2;
+    return 3;
+  }
+
+  function syncState() {
+    const visible = getVisibleCount();
+    Array.from(dotsHost.children).forEach((dot, i) => {
+      dot.classList.toggle('is-active', i === current);
+    });
+    Array.from(track.children).forEach((slide, idx) => {
+      const video = slide.querySelector('video');
+      if (!video) return;
+      if (idx < visible) {
+        video.play().catch(() => {});
+      } else {
+        video.pause();
+      }
+    });
+  }
+
+  function stepBy(delta) {
+    if (animating || !delta) return;
+    const stepPx = track.children[1] ? track.children[1].offsetLeft : track.clientWidth;
+    if (delta > 0) {
+      animating = true;
+      track.style.transition = 'transform .38s cubic-bezier(.25,.8,.25,1)';
+      track.style.transform = `translate3d(-${stepPx}px, 0, 0)`;
+      setTimeout(() => {
+        track.style.transition = 'none';
+        track.appendChild(track.firstElementChild);
+        track.style.transform = 'translate3d(0, 0, 0)';
+        current = (current + 1) % total;
+        syncState();
+        animating = false;
+      }, 390);
+    } else {
+      animating = true;
+      track.style.transition = 'none';
+      track.prepend(track.lastElementChild);
+      track.style.transform = `translate3d(-${stepPx}px, 0, 0)`;
+      void track.offsetWidth;
+      track.style.transition = 'transform .38s cubic-bezier(.25,.8,.25,1)';
+      track.style.transform = 'translate3d(0, 0, 0)';
+      setTimeout(() => {
+        current = (current - 1 + total) % total;
+        syncState();
+        animating = false;
+      }, 390);
+    }
+  }
+
+  function goTo(target) {
+    if (animating || target === current) return;
+    const forward = (target - current + total) % total;
+    const backward = (current - target + total) % total;
+    if (forward === 1) return stepBy(1);
+    if (backward === 1) return stepBy(-1);
+
+    track.style.transition = 'none';
+    while (track.firstElementChild !== slides[target]) {
+      track.appendChild(track.firstElementChild);
+    }
+    track.style.transform = 'translate3d(0, 0, 0)';
+    current = target;
+    syncState();
+  }
+
+  dotsHost.innerHTML = '';
+  for (let i = 0; i < total; i += 1) {
+    const dot = document.createElement('button');
+    dot.type = 'button';
+    dot.className = 'slider-page';
+    dot.setAttribute('aria-label', `Slide ${i + 1}`);
+    dot.addEventListener('click', () => goTo(i));
+    dotsHost.appendChild(dot);
+  }
+
+  carousel.querySelectorAll('[data-step]').forEach(btn => {
+    btn.addEventListener('click', () => stepBy(Number(btn.dataset.step)));
   });
-}
-const splitButtons = [...document.querySelectorAll('[data-split]')];
-function drawGeneralization(split) {
-  drawBars(document.getElementById('generalization-chart'), evidence.generalization.labels,
-    evidence.generalization[split], 2, `Depth delta-1 percentage on the ${split === 'ood' ? 'out-of-domain' : 'main'} split. Axis: 0 to 100.`);
-}
-splitButtons.forEach(button => button.addEventListener('click', () => {
-  setPressed(splitButtons, button);
-  drawGeneralization(button.dataset.split);
-}));
-drawGeneralization('ood');
 
-function drawInterventions(metric) {
-  drawBars(document.getElementById('intervention-chart'), evidence.interventions.labels,
-    evidence.interventions[metric], 4,
-    `Right-view interventions: ${metric === 'depth' ? 'depth delta-1 percentage' : 'object-level average score'}. Axis: 0 to 100.`);
-}
-document.getElementById('intervention-metric').addEventListener('change', event => drawInterventions(event.target.value));
-drawInterventions('depth');
+  window.addEventListener('resize', syncState);
+  syncState();
+})();
 
-// Qualitative panels are extracted without altering the figure's colors.
-const depthLabels = ['RGB input', 'Ground truth', 'StereoVLM-2B · stereo', 'StereoVLM-2B · monocular'];
-const depthAlts = ['Observed scene', 'Reference depth reconstruction', 'Stereo-conditioned depth prediction', 'Single-view depth prediction'];
-const sceneNames = { 0: 'DROID robot tabletop', 2: 'Xperience-10M workbench', 4: 'Out-of-domain conference room' };
-function drawDepthGallery(scene) {
-  const gallery = document.getElementById('depth-gallery');
-  gallery.replaceChildren();
-  depthLabels.forEach((label, index) => {
-    const figure = document.createElement('figure');
-    figure.className = `depth-tile${index === 2 ? ' ours' : ''}`;
-    const caption = document.createElement('figcaption');
-    caption.textContent = label;
-    const image = document.createElement('img');
-    image.src = window.STEREO_DEPTH_GALLERY?.[scene]?.[index]
-      || `assets/depth-${scene}-${index}.webp`;
-    image.alt = `${depthAlts[index]}: ${sceneNames[scene]}`;
-    image.width = 374;
-    image.height = 176;
-    image.loading = 'eager';
-    image.decoding = 'async';
-    figure.append(caption, image);
-    gallery.append(figure);
+// Interactive Disparity horizontal alignment (Step 2 in #depth-prediction)
+(() => {
+  const stage = document.getElementById('disp-interactive');
+  const slider = document.getElementById('disp-slider');
+  const btn = document.getElementById('disp-anim-btn');
+  const pxVal = document.getElementById('disp-px-val');
+  const readout = document.getElementById('disp-readout');
+  const rightGuide = document.getElementById('disp-right-guide');
+  const rightHalo = document.getElementById('disp-right-halo');
+  const rightDot = document.getElementById('disp-right-dot');
+  const bracket = document.getElementById('disp-bracket');
+  const bracketHalo = document.getElementById('disp-bracket-halo');
+  if (!stage || !slider || !btn) return;
+
+  const MAX_PX = 45;
+  const LEFT_X = 286;
+  const RIGHT_X0 = 241;
+  let rafId = null;
+
+  function applyShift(px) {
+    const clamped = Math.max(0, Math.min(MAX_PX, Number(px) || 0));
+    const pct = (clamped / 480) * 100;
+    const rx = RIGHT_X0 + clamped;
+    const rem = MAX_PX - clamped;
+
+    stage.style.setProperty('--disp-shift', `${pct.toFixed(4)}%`);
+    stage.classList.toggle('is-aligned', rem === 0);
+
+    rightGuide.setAttribute('x1', rx);
+    rightGuide.setAttribute('x2', rx);
+    rightHalo.setAttribute('x1', rx);
+    rightHalo.setAttribute('x2', rx);
+    rightDot.setAttribute('cx', rx);
+
+    if (rem > 0) {
+      const d = `M${rx} 226H${LEFT_X} M${rx} 219V233 M${LEFT_X} 219V233`;
+      bracket.setAttribute('d', d);
+      bracketHalo.setAttribute('d', d);
+      bracket.style.display = '';
+      bracketHalo.style.display = '';
+    } else {
+      bracket.style.display = 'none';
+      bracketHalo.style.display = 'none';
+    }
+
+    pxVal.textContent = `${Math.round(clamped)} / ${MAX_PX} px`;
+    if (clamped === 0) {
+      readout.textContent = `d = ${MAX_PX} px`;
+    } else if (rem === 0) {
+      readout.textContent = `Aligned · d = ${MAX_PX} px`;
+    } else {
+      readout.textContent = `Δu = ${Math.round(clamped)} px · rem ${Math.round(rem)} px`;
+    }
+    btn.textContent = rem === 0 ? 'Reset' : 'Align';
+  }
+
+  function stopAnim() {
+    if (rafId !== null) {
+      cancelAnimationFrame(rafId);
+      rafId = null;
+    }
+    stage.classList.remove('is-animating');
+  }
+
+  function animateTo(target) {
+    stopAnim();
+    const start = Number(slider.value) || 0;
+    const duration = 650;
+    const t0 = performance.now();
+    stage.classList.add('is-animating');
+
+    function tick(now) {
+      const p = Math.min(1, (now - t0) / duration);
+      const eased = 1 - Math.pow(1 - p, 3);
+      const val = start + (target - start) * eased;
+      slider.value = Math.round(val);
+      applyShift(val);
+      if (p < 1) {
+        rafId = requestAnimationFrame(tick);
+      } else {
+        stopAnim();
+        slider.value = target;
+        applyShift(target);
+      }
+    }
+    rafId = requestAnimationFrame(tick);
+  }
+
+  slider.addEventListener('input', () => {
+    stopAnim();
+    applyShift(slider.value);
   });
-}
-const sceneButtons = [...document.querySelectorAll('[data-scene]')];
-sceneButtons.forEach(button => button.addEventListener('click', () => {
-  setPressed(sceneButtons, button);
-  drawDepthGallery(button.dataset.scene);
-}));
-drawDepthGallery('0');
 
-const transferChart = document.getElementById('transfer-chart');
-evidence.transfer.forEach(([label, gain]) => {
-  const row = document.createElement('div');
-  row.className = 'transfer-row';
-  const name = document.createElement('span');
-  name.textContent = label;
-  const track = document.createElement('div');
-  track.className = 'bar-track';
-  track.setAttribute('aria-hidden', 'true');
-  const fill = document.createElement('div');
-  fill.className = 'bar-fill';
-  fill.style.width = `${gain / 10 * 100}%`;
-  track.append(fill);
-  const value = document.createElement('strong');
-  value.textContent = `+${gain.toFixed(2)}`;
-  row.append(name, track, value);
-  transferChart.append(row);
-});
-transferChart.setAttribute('aria-label', 'Gains from stereo instruction tuning. Shared bar scale: 0 to 10 points.');
-
-
-// All four original scenes load with the page for immediate, independent switching.
-const methodSceneButtons = [...document.querySelectorAll('[data-method-scene]')];
-methodSceneButtons.forEach(button => button.addEventListener('click', () => {
-  setPressed(methodSceneButtons, button);
-  document.querySelectorAll('[data-method-panel]').forEach(panel => {
-    panel.hidden = panel.dataset.methodPanel !== button.dataset.methodScene;
+  btn.addEventListener('click', () => {
+    const cur = Number(slider.value) || 0;
+    animateTo(cur >= MAX_PX ? 0 : MAX_PX);
   });
-}));
 
-// Point samples and 3D answers copied from local benchmark annotations.
-const pointQA = {"correspondence": {"question": "For the highlighted point (329, 243) in the left image, where is the corresponding point in the right image?", "answer": "(277.04, 243.00)", "unit": "Right-image coordinates \u00b7 pixels", "left": [329, 243], "right": [277.04051208496094, 243.0], "reference": {"xy": [329, 243], "gt_disparity_px": 51.95948791503906, "gt_right_xy_px": [277.04051208496094, 243.0], "gt_depth_m": 0.6169329285621643}}, "disparity": {"question": "What is the horizontal disparity of the highlighted point (546, 234) in the left image?", "answer": "41.65 px", "unit": "Horizontal disparity \u00b7 pixels", "left": [546, 234], "right": [504.3473358154297, 234.0], "reference": {"xy": [546, 234], "gt_disparity_px": 41.65266418457031, "gt_right_xy_px": [504.3473358154297, 234.0], "gt_depth_m": 0.7695910930633545}}, "depth": {"question": "What is the metric depth of the highlighted point (387, 262) in the left image along the camera optical axis?", "answer": "0.582 m", "unit": "Optical-axis depth \u00b7 meters", "left": [387, 262], "right": [331.88425064086914, 262.0], "reference": {"xy": [387, 262], "gt_disparity_px": 55.11574935913086, "gt_right_xy_px": [331.88425064086914, 262.0], "gt_depth_m": 0.5816035866737366}}};
-const reasoningQA = {"box": {"question": "Rectified-left camera calibration: fx=267, fy=267 pixels; baseline=0.120044 meters. The principal point is at the image center.\nProvide the 3D OBB for the silver toaster in the left stereo image. Answer with the 3D bounding box and object label only.", "answer": "Toaster", "center": "Center (m): 0.185, -0.048, 0.888", "size": "Size (m): 0.222, 0.104, 0.175", "full": [{"bbox_3d": [0.185009, -0.047659, 0.887993, 0.222496, 0.104405, 0.174517, 2.986158, -1.993758, 0.267478, 267.0, 0.0, 400.0, 0.0, 267.0, 160.0], "label": "toaster"}]}, "target": {"question": "Stereo camera calibration: fx = fy = 267 px; baseline = 0.120044 m; principal point at the image center.\nWhich object should the robot manipulate to perform the following task? Return its label and 3D oriented bounding box.\nTask: Open or close slidable objects (ex: toaster, drawers, sliding doors, dressers)", "answer": "Toaster", "center": "Center (m): 0.185, -0.048, 0.888", "size": "Size (m): 0.222, 0.104, 0.175", "full": [{"bbox_3d": [0.185009, -0.047659, 0.887993, 0.222496, 0.104405, 0.174517, 2.986158, -1.993758, 0.267478, 267.0, 0.0, 400.0, 0.0, 267.0, 160.0], "label": "toaster"}]}};
-
-const pointButtons = [...document.querySelectorAll('[data-point-task]')];
-pointButtons.forEach(button => button.addEventListener('click', () => {
-  setPressed(pointButtons, button);
-  const sample = pointQA[button.dataset.pointTask];
-  ['question','answer','unit'].forEach(key => document.getElementById(`point-${key}`).textContent = sample[key]);
-  document.querySelectorAll('#point-qa .qa-point').forEach((dot,i) => {
-    const xy = i === 0 ? sample.left : sample.right;
-    dot.setAttribute('cx',xy[0]); dot.setAttribute('cy',xy[1]);
-  });
-}));
-const reasoningButtons = [...document.querySelectorAll('[data-reasoning-task]')];
-reasoningButtons.forEach(button => button.addEventListener('click', () => {
-  setPressed(reasoningButtons, button);
-  const sample = reasoningQA[button.dataset.reasoningTask];
-  ['question','answer','center','size'].forEach(key => document.getElementById(`reasoning-${key}`).textContent = sample[key]);
-  document.getElementById('reasoning-full').textContent = JSON.stringify(sample.full,null,2);
-}));
+  applyShift(0);
+})();
