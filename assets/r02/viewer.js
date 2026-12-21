@@ -298,7 +298,7 @@ resize();
 // The mesh is gzip-compressed inside a binary file, independent of HTTP compression.
 async function loadMesh() {
   const response = await fetch(asset("surface.bin"));
-  if (!response.ok) throw new Error("R02 mesh unavailable");
+  if (!response.ok) throw new Error("IRON mesh unavailable");
   const stream = response.body.pipeThrough(new DecompressionStream("gzip"));
   return new Response(stream).arrayBuffer();
 }
@@ -331,7 +331,7 @@ async function mount() {
         spin.classList.add("live");
         draw();
       } catch (error) {
-        console.warn("Using R02 still views", error);
+        console.warn("Using IRON still views", error);
         useStills();
       }
     }
@@ -347,11 +347,11 @@ async function mount() {
   selectedIndex = -1;
   spin.tabIndex = 0;
   spin.setAttribute("role", "slider");
-  spin.setAttribute("aria-label", "Rotate R02");
+  spin.setAttribute("aria-label", "Rotate IRON");
   spin.setAttribute("aria-valuemin", "0");
   spin.setAttribute("aria-valuemax", "359");
   viewer.classList.add("ready");
   draw();
   schedule();
 }
-mount().catch((error) => console.warn("Using R02 poster", error));
+mount().catch((error) => console.warn("Using IRON poster", error));
