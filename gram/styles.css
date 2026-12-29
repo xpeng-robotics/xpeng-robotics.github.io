@@ -301,7 +301,9 @@ html:not(.enhanced) .js-only { display: none; }
 .primary-nav a[aria-current], .primary-nav a:hover, .paper { color: white; }
 .primary-nav a[aria-current] { text-underline-offset: 7px; text-decoration: underline var(--yellow) 2px; }
 .paper span, .resources span { margin-left: 4px; }
-.nav-actions { display: flex; align-items: center; gap: 22px; }
+.nav-actions { display: flex; align-items: center; gap: 6px; }
+.nav-actions .paper { margin-right: 12px; white-space: nowrap; }
+.github-link svg { width: 20px; height: 20px; fill: currentColor; stroke: none; }
 .site-header .icon-button:hover, .pause-cloud:hover { background: #222; }
 .cinema { overflow: hidden; background: #000; color: #fafafa; }
 .billboard { position: relative; display: flex; align-items: center; min-height: clamp(496px,min(47vw,70svh),740px); isolation: isolate; padding-block: 65px; }
@@ -385,7 +387,7 @@ h1 { line-height: .87; font-weight: 700; margin: .19em 0 .15em -.042em; letter-s
   :root { --width: 91%; }
   .nav-shell { gap: 0; flex-wrap: wrap; min-height: 62px; }
   .nav-actions { margin-left: auto; gap: 8px; }
-  .paper { margin-right: 10px; }
+  .nav-actions .paper { margin-right: 10px; }
   .primary-nav { display: none; order: 3; flex-basis: 100%; margin: 10px 0 0; border-top: 1px solid #333; }
   .primary-nav.is-open { display: flex; flex-direction: column; align-items: stretch; gap: 0; }
   .primary-nav a { padding: 12px 4px; }
