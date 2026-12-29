@@ -3,37 +3,39 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="GRAM: Geometric Relational Action Model for Robotic Manipulation. Real-world humanoid demonstrations under absolute, relational and structural height variation.">
+  <meta name="description" content="GRAM: Geometric Relational Action Model for Robotic Manipulation. A project video, matched RoboCasa-Geom trials and real-world manipulation with the IRON humanoid.">
   <meta name="robots" content="noindex, nofollow">
-  <meta name="theme-color" content="#eeeff0">
+  <meta name="theme-color" content="#000000">
   <title>GRAM — Geometric Relational Action Model</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 24'%3E%3Cpath d='M5 18 15 5l10 13H5Z' fill='none' stroke='%2324272a' stroke-width='1.8'/%3E%3Ccircle cx='5' cy='18' r='3' fill='%2324272a'/%3E%3Ccircle cx='25' cy='18' r='3' fill='%2324272a'/%3E%3Ccircle cx='15' cy='5' r='3.4' fill='%23e0a800'/%3E%3C/svg%3E">
-  <link rel="preload" as="image" href="assets/iron-front-hand.webp" fetchpriority="high">
-  <link rel="preload" as="image" href="assets/iron-david-stance.webp" fetchpriority="high">
+  <link rel="preload" as="image" href="assets/film/orbit.webp" fetchpriority="high">
   <link rel="stylesheet" href="styles.css">
   <script>
     try {
       if (sessionStorage.getItem('gram-theme') === 'dark') document.documentElement.dataset.theme = 'dark';
     } catch (_) { /* The page also works with storage disabled. */ }
   </script>
+  <script src="points.js" defer></script>
   <script src="script.js" defer></script>
 </head>
 <body>
-  <a class="skip-link" href="#overview">Skip to content</a>
+  <a class="skip-link" href="#top">Skip to content</a>
   <header class="site-header">
     <div class="nav-shell">
       <a class="brand" href="#top" aria-label="GRAM home">
-        <svg class="brand-mark" viewBox="0 0 30 24" aria-hidden="true"><path d="M5 18 15 5l10 13H5Z"/><circle cx="5" cy="18" r="3"/><circle cx="25" cy="18" r="3"/><circle class="brand-mark-accent" cx="15" cy="5" r="3.4"/></svg>
         <span>GRAM</span>
       </a>
       <nav class="primary-nav" id="primary-nav" aria-label="Primary navigation">
+        <a href="#top">Video</a>
+        <a href="#simulation">Simulation</a>
+        <a href="#demos">Real robot</a>
         <a href="#overview">Overview</a>
-        <a href="#demos">Demos</a>
         <a href="#method">Method</a>
-        <a href="#benchmark">RoboCasa-Geom</a>
+        <a href="#benchmark">Benchmark</a>
         <a href="#results">Results</a>
       </nav>
       <div class="nav-actions">
+        <a class="paper" href="gram.pdf" target="_blank" rel="noopener">Paper <span aria-hidden="true">↗</span></a>
         <button class="icon-button theme-toggle" type="button" aria-label="Switch to dark theme" aria-pressed="false" title="Switch color theme">
           <svg class="moon-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 14A8.5 8.5 0 0 1 10 3.5 8.5 8.5 0 1 0 20.5 14Z"/></svg>
           <svg class="sun-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg>
@@ -44,101 +46,242 @@
   </header>
 
   <main id="top">
-    <section class="hero" aria-labelledby="hero-title">
-      <div class="hero-art" aria-hidden="true">
-        <img class="hero-robot hero-robot--front" src="assets/iron-front-hand.webp" width="2400" height="1345" alt="" fetchpriority="high">
-        <img class="hero-robot hero-robot--stance" src="assets/iron-david-stance.webp" width="2200" height="1237" alt="">
+    <section class="cinema" aria-labelledby="hero-title">
+      <div class="billboard wrap">
+        <div class="cloud">
+          <video muted playsinline loop preload="none" aria-hidden="true" tabindex="-1"
+            poster="assets/film/orbit.webp" data-src="assets/film/orbit.mp4" data-mobile="assets/film/orbit-mobile.mp4"></video>
+        </div>
+        <div class="title-lockup">
+          <div class="labs">
+            <img class="lab-hkust" src="assets/brands/hkust.svg" width="150" height="48" alt="HKUST">
+            <span aria-hidden="true"></span>
+            <img class="lab-xpeng" src="assets/brands/xpeng.svg" width="148" height="20" alt="XPENG Robotics">
+          </div>
+          <h1 id="hero-title">GRAM</h1>
+          <p class="subtitle">Geometric Relational Action Model<br>for Robotic Manipulation</p>
+          <a id="watch" class="watch" href="assets/film/gram.mp4" aria-haspopup="dialog">
+            <span class="play-symbol"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3L21 12L6 21Z"/></svg></span>
+            Watch video <span class="runtime">01:01</span>
+          </a>
+        </div>
+        <button class="pause-cloud js-only" type="button" aria-label="Pause point cloud motion">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5v14M17 5v14" stroke="currentColor" stroke-width="3"/></svg>
+        </button>
       </div>
-      <div class="hero-copy">
-        <p class="eyebrow hero-eyebrow"><span class="status-dot"></span> XPENG ROBOTICS</p>
-        <h1 id="hero-title">GRAM</h1>
-        <p class="hero-subtitle"><span class="hero-subtitle-line">Geometric Relational Action Model for Robotic Manipulation</span></p>
+      <div class="credits wrap">
+        <div>
         <p class="hero-authors" aria-label="Authors">
-          <a class="hero-author" href="https://zhongyingji.github.io/" target="_blank" rel="noopener noreferrer">Yingji Zhong<sup>1</sup></a>
-          <a class="hero-author" href="https://seu-zxj.github.io/" target="_blank" rel="noopener noreferrer">Xiaoji Zheng<sup>2</sup></a>
-          <a class="hero-author" href="https://scholar.google.com/citations?user=CrK4w4UAAAAJ&amp;hl=en" target="_blank" rel="noopener noreferrer">Xiaoyang Guo<sup>2</sup></a>
-          <a class="hero-author" href="https://yuexy.github.io/" target="_blank" rel="noopener noreferrer">Xiaoyu Yue<sup>2</sup></a>
-          <a class="hero-author" href="https://jiawangbai.github.io/" target="_blank" rel="noopener noreferrer">Jiawang Bai<sup>2</sup></a>
-          <span class="hero-author-break" aria-hidden="true"></span>
-          <a class="hero-author" href="https://plusmultiply.github.io/" target="_blank" rel="noopener noreferrer">Jiacheng Wei<sup>2</sup></a>
-          <a class="hero-author" href="https://geyixiao.com/" target="_blank" rel="noopener noreferrer">Yixiao Ge<sup>2</sup></a>
-          <a class="hero-author" href="https://www.danxurgb.net/" target="_blank" rel="noopener noreferrer">Dan Xu<sup>1</sup></a>
+          <a class="hero-author" href="https://zhongyingji.github.io/" target="_blank" rel="noopener noreferrer">Yingji Zhong<sup>¹</sup></a>
+          <a class="hero-author" href="https://seu-zxj.github.io/" target="_blank" rel="noopener noreferrer">Xiaoji Zheng<sup>²</sup></a>
+          <a class="hero-author" href="https://scholar.google.com/citations?user=CrK4w4UAAAAJ&amp;hl=en" target="_blank" rel="noopener noreferrer">Xiaoyang Guo<sup>²</sup></a>
+          <a class="hero-author" href="https://yuexy.github.io/" target="_blank" rel="noopener noreferrer">Xiaoyu Yue<sup>²</sup></a>
+          <a class="hero-author" href="https://jiawangbai.github.io/" target="_blank" rel="noopener noreferrer">Jiawang Bai<sup>²</sup></a>
+          <a class="hero-author" href="https://plusmultiply.github.io/" target="_blank" rel="noopener noreferrer">Jiacheng Wei<sup>²</sup></a>
+          <a class="hero-author" href="https://geyixiao.com/" target="_blank" rel="noopener noreferrer">Yixiao Ge<sup>²</sup></a>
+          <a class="hero-author" href="https://www.danxurgb.net/" target="_blank" rel="noopener noreferrer">Dan Xu<sup>¹</sup></a>
         </p>
-        <p class="hero-affiliations"><span><sup>1</sup>HKUST</span><span><sup>2</sup>XPENG Robotics</span></p>
-        <div class="hero-links">
-          <a href="gram.pdf" target="_blank" rel="noopener"><svg width="12" height="15" viewBox="0 0 384 512" fill="currentColor" aria-hidden="true"><path d="M181.9 256.1c-5-16-4.9-46.9-2-46.9 8.4 0 7.6 36.9 2 46.9zm-1.7 47.2c-7.7 20.2-17.3 43.3-28.4 62.7 18.3-7 39-17.2 62.9-21.9-12.7-9.6-24.9-23.4-34.5-40.8zM86.1 428.1c0 .8 13.2-5.4 34.9-40.2-6.7 6.3-29.1 24.5-34.9 40.2zM248 160h136v328c0 13.3-10.7 24-24 24H24c-13.3 0-24-10.7-24-24V24C0 10.7 10.7 0 24 0h200v136c0 13.2 10.8 24 24 24zm-8 171.8c-20-12.2-33.3-29-42.7-53.8 4.5-18.5 11.6-46.6 6.2-64.2-4.7-29.4-42.4-26.5-47.8-6.8-5 18.3-.4 44.1 8.1 77-11.6 27.6-28.7 64.6-40.8 85.8-.1 0-.1.1-.2.1-27.1 13.9-73.6 44.5-54.5 68 5.6 6.9 16 10 21.5 10 17.9 0 35.7-18 61.1-61.8 25.8-8.5 54.1-19.1 79-23.2 21.7 11.8 47.1 19.5 64 19.5 29.2 0 31.2-32 19.7-43.4-13.9-13.6-54.3-9.7-73.6-7.2zM377 105L279 7c-4.5-4.5-10.6-7-17-7h-6v128h128v-6.1c0-6.3-2.5-12.4-7-16.9zm-74.1 255.3c4.1-2.7-2.5-11.9-42.8-9 37.1 15.8 42.8 9 42.8 9z"/></svg><span>Paper</span></a>
-          <a class="resource-placeholder" role="link" aria-disabled="true"><svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0 1 12 6.844a9.59 9.59 0 0 1 2.504.337c1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.02 10.02 0 0 0 22 12.017C22 6.484 17.522 2 12 2Z"/></svg><span>Code</span></a>
-          <a href="#citation"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M10 7H5a2 2 0 0 0-2 2v4a2 2 0 0 0 2 2h3v2a2 2 0 0 1-2 2H4v2h2a4 4 0 0 0 4-4V7Zm11 0h-5a2 2 0 0 0-2 2v4a2 2 0 0 0 2 2h3v2a2 2 0 0 1-2 2h-2v2h2a4 4 0 0 0 4-4V7Z"/></svg><span>BibTeX</span></a>
+        <p class="hero-affiliations"><span><sup>¹</sup>HKUST</span><span><sup>²</sup>XPENG Robotics</span></p>
+        </div>
+        <div class="resources">
+          <a href="assets/film/gram.mp4" download="GRAM.mp4">Download video <span aria-hidden="true">↓</span></a>
+          <a href="#citation">BibTeX <span aria-hidden="true">↓</span></a>
         </div>
       </div>
     </section>
 
     <div class="main-card" id="collection">
-      <section class="overview" id="overview" aria-labelledby="overview-title">
-        <h2 id="overview-title">Overview</h2>
-        <p>Recent Vision-Language-Action models have achieved strong robotic manipulation performance by predicting future visual goals to guide action generation through inverse dynamics. However, we find that policies learn shortcuts from visual-goal conditioning that limit spatial generalization, and these shortcuts continue to dominate even when additional geometric information is provided.</p>
-        <p>To address this limitation, we propose a <strong>Geometric Relational Action Model (GRAM)</strong>, a unified model that integrates geometric perception, relational modeling, and action proposal generation. Building on geometric features, GRAM explicitly decouples the modeling of task-relevant geometry for interacting entities and constructs relations between them. These relational representations are then decoded into action proposals to guide action generation. This design effectively mitigates shortcut learning, enabling the policy to adaptively exploit both visual world modeling and geometric reasoning. We further introduce <strong>RoboCasa-Geom</strong> to systematically evaluate spatial generalization, including interpolation and extrapolation as well as combinatorial and relational generalization, with controlled variations in lateral position, depth, and height. GRAM achieves leading performance on the RoboCasa GR1 Tabletop benchmark, its out-of-distribution variants, and RoboCasa-Geom. Experiments on a real-world IRON humanoid robot further demonstrate its effectiveness in spatial reasoning.</p>
-        <figure class="research-figure">
-          <a href="assets/figures/teaser_shadow.jpg" data-preview data-title="Overview" data-caption="GRAM explicitly models geometric relations between task-relevant entities for the action expert, rather than directly conditioning it on geometric features. This mitigates shortcut learning induced by visual-goal conditioning. RoboCasa-Geom systematically evaluates spatial generalization, and GRAM shows superior real-world humanoid performance under variations in absolute, relational, and structural height." aria-label="Enlarge the overview figure" aria-haspopup="dialog">
-            <img src="assets/figures/teaser_shadow.jpg" width="2200" height="818" decoding="async" alt="Overview: RoboCasa-Geom radar chart, the GRAM model, and humanoid real-robot results.">
-          </a>
-          <figcaption><b>Overview.</b> GRAM explicitly models geometric relations between task-relevant entities, mitigating the shortcut induced by visual-goal conditioning, and generalizes across lateral, depth, and height variation in simulation and on a real humanoid.</figcaption>
-        </figure>
+      <section class="wrap trials" id="simulation" aria-labelledby="trial-title">
+        <header class="chapter">
+          <div>
+            <p class="kicker">Simulation &nbsp;/&nbsp; RoboCasa-Geom</p>
+            <h2 id="trial-title">Lower the table</h2>
+          </div>
+          <p><span id="height-instruction" aria-live="polite">Pick up the can and put it in the bowl.</span> The dashed line in the point cloud marks the original table height.</p>
+        </header>
+        <div class="switches js-only">
+          <div class="switch-set drop-picks" role="group" aria-label="Table height change">
+            <button type="button" data-case="z12" aria-pressed="true" aria-label="Lower the table by 12 cm. Pick up the can and put it in the bowl." data-seconds="10" data-object="can" data-destination="bowl" data-task="Pick up the can and put it in the bowl.">−12 cm</button>
+            <button type="button" data-case="drop10" aria-pressed="false" aria-label="Lower the table by 10 cm. Move the eggplant from the cutting board to the pot." data-seconds="10" data-object="eggplant" data-destination="pot" data-task="Move the eggplant from the cutting board to the pot.">−10 cm</button>
+            <button type="button" data-case="drop8" aria-pressed="false" aria-label="Lower the table by 8 cm. Move the eggplant from the placemat into the bowl." data-seconds="10" data-object="eggplant" data-destination="bowl" data-task="Move the eggplant from the placemat into the bowl.">−8 cm</button>
+            <button type="button" data-case="drop6" aria-pressed="false" aria-label="Lower the table by 6 cm. Move the lemon from the placemat into the basket." data-seconds="11" data-object="lemon" data-destination="basket" data-task="Move the lemon from the placemat into the basket.">−6 cm</button>
+          </div>
+          <div class="switch-set cameras" role="group" aria-label="Replay view">
+            <button type="button" aria-pressed="true" data-view="side">Third person</button>
+            <button type="button" aria-pressed="false" data-view="ego">Head camera</button>
+            <button type="button" aria-pressed="false" data-view="cloud" hidden>Point cloud</button>
+          </div>
+        </div>
+        <div class="stage">
+        <div class="viewer">
+          <video id="replay" playsinline muted controls preload="none" poster="assets/sim/z12-side.jpg" src="assets/sim/z12-side.mp4" aria-label="Baseline on the left and GRAM on the right. Lower table. Third-person view."></video>
+          <div id="point-view" hidden>
+            <canvas id="point-canvas" width="1440" height="588" tabindex="0" aria-label="Baseline and GRAM point clouds. Drag or use arrow keys to rotate both views. Press Home to reset and Space to play or pause."></canvas>
+            <div class="point-head"><span>Baseline <span id="dial-distance" class="relation"></span></span><span>GRAM <span id="gram-distance" class="relation"></span></span></div>
+            <span id="point-status" role="status"></span>
+          </div>
+          <div class="mobile-methods" aria-hidden="true"><span>Baseline</span><span>GRAM</span></div>
+        </div>
+        <div id="point-tools" hidden>
+          <label class="height-guide"><input type="checkbox" id="height-guide" checked> <span id="guide-caption">Original height</span></label>
+          <span>Drag to rotate</span>
+          <button type="button" id="point-reset">Reset view</button>
+        </div>
+        <div class="transport js-only">
+          <button type="button" id="play-trial" aria-label="Play comparison"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 3L21 12L6 21Z"/></svg></button>
+          <button type="button" id="restart" aria-label="Restart comparison" title="Restart">
+            <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7M3 4v5h5"/></svg>
+          </button>
+          <input type="range" min="0" max="10" step="0.05" value="0" id="scrubber" aria-label="Comparison playback time">
+          <span id="elapsed">0:00 / 0:10</span>
+          <button type="button" id="expand-trial" aria-label="Full screen">
+            <svg aria-hidden="true" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" fill="none"><path d="M3 9V3H9M15 3H21V9M21 15V21H15M9 21H3V15"/></svg>
+          </button>
+        </div>
+        </div>
       </section>
 
-      <!-- ===================== Real-world demos ===================== -->
+      <section class="wrap trials" id="layouts" aria-labelledby="layouts-title">
+        <header class="chapter">
+          <div>
+            <p class="kicker">Simulation &nbsp;/&nbsp; RoboCasa-Geom</p>
+            <h2 id="layouts-title">Changing the layout</h2>
+          </div>
+          <p>Dashed outlines mark the original positions. Gold points show what moves. For combined shifts, the table drops first.</p>
+        </header>
+        <div class="layout-controls js-only">
+          <div class="switch-set layout-picks js-only" role="group" aria-label="Which part moves?">
+            <button type="button" aria-pressed="true" aria-controls="layout-target" data-layout="target">Target only</button>
+            <button type="button" aria-pressed="false" aria-controls="layout-left" data-layout="left">Shift left</button>
+            <button type="button" aria-pressed="false" aria-controls="layout-back" data-layout="back">Move back</button>
+            <button type="button" aria-pressed="false" aria-controls="layout-xz" data-layout="xz">Down + left</button>
+            <button type="button" aria-pressed="false" aria-controls="layout-yz" data-layout="yz">Down + back</button>
+          </div>
+          <div class="switch-set cameras layout-views" role="group" aria-label="Layout view" hidden>
+            <button type="button" data-mode="video" aria-pressed="true">Video</button>
+            <button type="button" data-mode="cloud" aria-pressed="false">Point cloud</button>
+          </div>
+        </div>
+        <div class="layout-panel" id="layout-target">
+          <div class="task-strip">
+            <h3>Cupcake to shelf</h3><p>The shelf moves 10 cm farther from the robot. The cupcake and tray stay in place.</p>
+          </div>
+          <div class="stage">
+            <div class="viewer">
+              <a class="demo-media action-media" href="assets/variants/target-side.mp4" data-video-preview data-simulation data-title="Cupcake to shelf · Third person" data-prompt="The shelf moves 10 cm farther from the robot. The cupcake and tray stay in place. Both policies start from the same pose." aria-label="Play Cupcake to shelf">
+                <video muted loop playsinline preload="none" data-src="assets/variants/target.mp4" poster="assets/variants/target.jpg" aria-hidden="true" tabindex="-1"></video>
+                <span class="mobile-methods" aria-hidden="true"><span>Baseline</span><span>GRAM</span></span>
+              </a>
+            </div>
+          </div>
+        </div>
+        <div class="layout-panel" id="layout-left" hidden>
+          <div class="task-strip">
+            <h3>Bell pepper to pan</h3><p>The cutting board and pan shift 15 cm to the left. The table stays at the same height.</p>
+          </div>
+          <div class="stage">
+            <div class="viewer">
+              <a class="demo-media action-media" href="assets/variants/left-side.mp4" data-video-preview data-simulation data-title="Bell pepper to pan · Third person" data-prompt="The cutting board and pan shift 15 cm to the left. The table stays at the same height. Both policies start from the same pose." aria-label="Play Bell pepper to pan">
+                <video muted loop playsinline preload="none" data-src="assets/variants/left.mp4" poster="assets/variants/left.jpg" aria-hidden="true" tabindex="-1"></video>
+                <span class="mobile-methods" aria-hidden="true"><span>Baseline</span><span>GRAM</span></span>
+              </a>
+            </div>
+          </div>
+        </div>
+        <div class="layout-panel" id="layout-back" hidden>
+          <div class="task-strip">
+            <h3>Pear to plate</h3><p>The placemat and plate move 15 cm farther from the robot. The table stays at the same height.</p>
+          </div>
+          <div class="stage">
+            <div class="viewer">
+              <a class="demo-media action-media" href="assets/variants/back-side.mp4" data-video-preview data-simulation data-title="Pear to plate · Third person" data-prompt="The placemat and plate move 15 cm farther from the robot. The table stays at the same height. Both policies start from the same pose." aria-label="Play Pear to plate">
+                <video muted loop playsinline preload="none" data-src="assets/variants/back.mp4" poster="assets/variants/back.jpg" aria-hidden="true" tabindex="-1"></video>
+                <span class="mobile-methods" aria-hidden="true"><span>Baseline</span><span>GRAM</span></span>
+              </a>
+            </div>
+          </div>
+        </div>
+        <div class="layout-panel" id="layout-xz" hidden>
+          <div class="task-strip">
+            <h3>Lemon to box</h3><p>The table drops 8 cm. The cutting board and box shift 10 cm to the left.</p>
+          </div>
+          <div class="stage">
+            <div class="viewer">
+              <a class="demo-media action-media" href="assets/variants/xz-side.mp4" data-video-preview data-simulation data-title="Lemon to box · Third person" data-prompt="The table drops 8 cm. The cutting board and box shift 10 cm to the left. Both policies start from the same pose." aria-label="Play Lemon to box">
+                <video muted loop playsinline preload="none" data-src="assets/variants/xz.mp4" poster="assets/variants/xz.jpg" aria-hidden="true" tabindex="-1"></video>
+                <span class="mobile-methods" aria-hidden="true"><span>Baseline</span><span>GRAM</span></span>
+              </a>
+            </div>
+          </div>
+        </div>
+        <div class="layout-panel" id="layout-yz" hidden>
+          <div class="task-strip">
+            <h3>Tomato to plate</h3><p>The table drops 8 cm. The tray and plate move 10 cm farther from the robot.</p>
+          </div>
+          <div class="stage">
+            <div class="viewer">
+              <a class="demo-media action-media" href="assets/variants/yz-side.mp4" data-video-preview data-simulation data-title="Tomato to plate · Third person" data-prompt="The table drops 8 cm. The tray and plate move 10 cm farther from the robot. Both policies start from the same pose." aria-label="Play Tomato to plate">
+                <video muted loop playsinline preload="none" data-src="assets/variants/yz.mp4" poster="assets/variants/yz.jpg" aria-hidden="true" tabindex="-1"></video>
+                <span class="mobile-methods" aria-hidden="true"><span>Baseline</span><span>GRAM</span></span>
+              </a>
+            </div>
+          </div>
+        </div>
+      </section>
+
       <section class="capabilities" id="demos" aria-labelledby="demos-title">
-        <header class="capabilities-intro">
-          <h2 id="demos-title">Real-world humanoid demonstrations</h2>
-          <p><strong>A single GRAM checkpoint</strong>, trained once on roughly 60k teleoperated trajectories, runs every task on three types of height variation: absolute, relational, and structural. There is no task-specific fine-tuning, and most test settings never appear in the training data.</p>
+        <header class="chapter iron-intro">
+          <img class="iron-portrait" src="assets/iron-front-hand.webp" width="2400" height="1345" alt="" loading="lazy" decoding="async">
+          <div class="iron-copy wrap">
+            <p class="kicker">Real robot &nbsp;/&nbsp; <span>IRON</span></p>
+            <h2 id="demos-title">Height generalization</h2>
+            <a class="iron-study" href="assets/film/iron.mp4" data-video-preview data-title="IRON · Height generalization" data-prompt="The point clouds use depth estimated from external video. The reconstructed head view also uses the measured table heights." aria-haspopup="dialog">
+              <span class="play-symbol"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3L21 12L6 21Z"/></svg></span>
+              Watch the point clouds <span class="runtime">0:15</span>
+            </a>
+          </div>
         </header>
 
         <!-- Task 1 -->
         <div class="demo-group" id="task-absolute">
           <header class="demo-group-heading">
-            <div class="demo-group-title"><span class="task-index" aria-hidden="true">1</span><div><p class="demo-label">Task 1 · Absolute height</p><h2>Five table heights.</h2></div></div>
-            <p>The table height varies from 88 cm to 96 cm. Among the five test heights, only 90 cm appears in the training data; the other four are unseen.</p>
+            <div class="demo-group-title"><span class="task-index" aria-hidden="true">1</span><div><p class="demo-label"><span>01</span> Absolute height</p><h2>Five table heights</h2></div></div>
+            <p>“Put the banana in the bowl.”</p>
           </header>
-          <p class="demo-prompt demo-prompt--group">“Put the banana in the bowl.”</p>
           <div class="height-row-scroll" tabindex="0" role="region" aria-label="GRAM on five table heights">
             <div class="height-row">
             <article class="height-tile">
+              <h3>88 cm</h3>
               <a class="demo-media" href="assets/videos/88cm.mp4" data-video-preview data-title="Absolute height · 88 cm table" data-prompt="Put the banana in the bowl. (88 cm table, unseen in training)" aria-label="Watch the 88 cm table demo in a larger player" aria-haspopup="dialog">
-                <video muted loop playsinline preload="none" poster="assets/posters/88cm.jpg" data-src="assets/videos/88cm.mp4" aria-hidden="true" tabindex="-1"></video>
-                <span class="height-badge">88<small> cm</small></span>
-                <span class="seen">unseen</span>
+                <video muted loop playsinline preload="none" poster="assets/posters/88cm.jpg" data-src="assets/inline/88cm.mp4" aria-hidden="true" tabindex="-1"></video>
               </a>
               <div class="score"><div class="score-row score-row--ours"><b>GRAM</b><span class="score-track"><span class="score-fill" style="--v:30%"></span></span><span>3/10</span></div><div class="score-row"><b>DIAL</b><span class="score-track"><span class="score-fill" style="--v:0%"></span></span><span>0/10</span></div></div>
             </article>
             <article class="height-tile">
+              <h3>90 cm <span>Training</span></h3>
               <a class="demo-media" href="assets/videos/90cm.mp4" data-video-preview data-title="Absolute height · 90 cm table" data-prompt="Put the banana in the bowl. (90 cm table, seen in training)" aria-label="Watch the 90 cm table demo in a larger player" aria-haspopup="dialog">
-                <video muted loop playsinline preload="none" poster="assets/posters/90cm.jpg" data-src="assets/videos/90cm.mp4" aria-hidden="true" tabindex="-1"></video>
-                <span class="height-badge">90<small> cm</small></span>
-                <span class="seen seen--yes">seen</span>
+                <video muted loop playsinline preload="none" poster="assets/posters/90cm.jpg" data-src="assets/inline/90cm.mp4" aria-hidden="true" tabindex="-1"></video>
               </a>
               <div class="score"><div class="score-row score-row--ours"><b>GRAM</b><span class="score-track"><span class="score-fill" style="--v:80%"></span></span><span>8/10</span></div><div class="score-row"><b>DIAL</b><span class="score-track"><span class="score-fill" style="--v:10%"></span></span><span>1/10</span></div></div>
             </article>
             <article class="height-tile">
+              <h3>92 cm</h3>
               <a class="demo-media" href="assets/videos/92cm.mp4" data-video-preview data-title="Absolute height · 92 cm table" data-prompt="Put the banana in the bowl. (92 cm table, unseen in training)" aria-label="Watch the 92 cm table demo in a larger player" aria-haspopup="dialog">
-                <video muted loop playsinline preload="none" poster="assets/posters/92cm.jpg" data-src="assets/videos/92cm.mp4" aria-hidden="true" tabindex="-1"></video>
-                <span class="height-badge">92<small> cm</small></span>
-                <span class="seen">unseen</span>
+                <video muted loop playsinline preload="none" poster="assets/posters/92cm.jpg" data-src="assets/inline/92cm.mp4" aria-hidden="true" tabindex="-1"></video>
               </a>
               <div class="score"><div class="score-row score-row--ours"><b>GRAM</b><span class="score-track"><span class="score-fill" style="--v:70%"></span></span><span>7/10</span></div><div class="score-row"><b>DIAL</b><span class="score-track"><span class="score-fill" style="--v:40%"></span></span><span>4/10</span></div></div>
             </article>
             <article class="height-tile">
+              <h3>94 cm</h3>
               <a class="demo-media" href="assets/videos/94cm.mp4" data-video-preview data-title="Absolute height · 94 cm table" data-prompt="Put the banana in the bowl. (94 cm table, unseen in training)" aria-label="Watch the 94 cm table demo in a larger player" aria-haspopup="dialog">
-                <video muted loop playsinline preload="none" poster="assets/posters/94cm.jpg" data-src="assets/videos/94cm.mp4" aria-hidden="true" tabindex="-1"></video>
-                <span class="height-badge">94<small> cm</small></span>
-                <span class="seen">unseen</span>
+                <video muted loop playsinline preload="none" poster="assets/posters/94cm.jpg" data-src="assets/inline/94cm.mp4" aria-hidden="true" tabindex="-1"></video>
               </a>
               <div class="score"><div class="score-row score-row--ours"><b>GRAM</b><span class="score-track"><span class="score-fill" style="--v:60%"></span></span><span>6/10</span></div><div class="score-row"><b>DIAL</b><span class="score-track"><span class="score-fill" style="--v:40%"></span></span><span>4/10</span></div></div>
             </article>
             <article class="height-tile">
+              <h3>96 cm</h3>
               <a class="demo-media" href="assets/videos/96cm.mp4" data-video-preview data-title="Absolute height · 96 cm table" data-prompt="Put the banana in the bowl. (96 cm table, unseen in training)" aria-label="Watch the 96 cm table demo in a larger player" aria-haspopup="dialog">
-                <video muted loop playsinline preload="none" poster="assets/posters/96cm.jpg" data-src="assets/videos/96cm.mp4" aria-hidden="true" tabindex="-1"></video>
-                <span class="height-badge">96<small> cm</small></span>
-                <span class="seen">unseen</span>
+                <video muted loop playsinline preload="none" poster="assets/posters/96cm.jpg" data-src="assets/inline/96cm.mp4" aria-hidden="true" tabindex="-1"></video>
               </a>
               <div class="score"><div class="score-row score-row--ours"><b>GRAM</b><span class="score-track"><span class="score-fill" style="--v:90%"></span></span><span>9/10</span></div><div class="score-row"><b>DIAL</b><span class="score-track"><span class="score-fill" style="--v:100%"></span></span><span>10/10</span></div></div>
             </article>
@@ -150,28 +293,26 @@
         <!-- Task 2 -->
         <div class="demo-group" id="task-relational">
           <header class="demo-group-heading">
-            <div class="demo-group-title"><span class="task-index" aria-hidden="true">2</span><div><p class="demo-label">Task 2 · Relational height</p><h2>Books under the object, or under the container.</h2></div></div>
-            <p>On an unseen 94 cm table, we raise the banana by 1–2 books or the basket by 1–3 books. No training trajectory has a book under the container.</p>
+            <div class="demo-group-title"><span class="task-index" aria-hidden="true">2</span><div><p class="demo-label"><span>02</span> Relational height</p><h2>Grasp and release heights</h2></div></div>
+            <p>We raised the banana or the basket on an unseen 94 cm table.</p>
           </header>
 
           <p class="demo-prompt demo-prompt--group">“Put the banana in the basket.”</p>
           <div class="demo-grid demo-grid--pair">
             <article class="demo-card">
               <a class="demo-media" href="assets/videos/one_book_under_banana.mp4" data-video-preview data-title="One book under the banana" data-prompt="Put the banana in the basket. (banana raised by one book on a 94 cm table)" aria-label="Watch One book under the banana in a larger player" aria-haspopup="dialog">
-                <video muted loop playsinline preload="none" poster="assets/posters/one_book_under_banana.jpg" data-src="assets/videos/one_book_under_banana.mp4" aria-hidden="true" tabindex="-1"></video>
+                <video muted loop playsinline preload="none" poster="assets/posters/one_book_under_banana.jpg" data-src="assets/inline/one_book_under_banana.mp4" aria-hidden="true" tabindex="-1"></video>
               </a>
               <div class="demo-copy">
-                <p class="demo-label">Raised object</p>
                 <h3>One book under the banana</h3>
                 <div class="score"><div class="score-row score-row--ours"><b>GRAM</b><span class="score-track"><span class="score-fill" style="--v:80%"></span></span><span>8/10</span></div><div class="score-row"><b>DIAL</b><span class="score-track"><span class="score-fill" style="--v:50%"></span></span><span>5/10</span></div></div>
               </div>
             </article>
             <article class="demo-card">
               <a class="demo-media" href="assets/videos/two_book_under_banana.mp4" data-video-preview data-title="Two books under the banana" data-prompt="Put the banana in the basket. (banana raised by two books on a 94 cm table)" aria-label="Watch Two books under the banana in a larger player" aria-haspopup="dialog">
-                <video muted loop playsinline preload="none" poster="assets/posters/two_book_under_banana.jpg" data-src="assets/videos/two_book_under_banana.mp4" aria-hidden="true" tabindex="-1"></video>
+                <video muted loop playsinline preload="none" poster="assets/posters/two_book_under_banana.jpg" data-src="assets/inline/two_book_under_banana.mp4" aria-hidden="true" tabindex="-1"></video>
               </a>
               <div class="demo-copy">
-                <p class="demo-label">Raised object</p>
                 <h3>Two books under the banana</h3>
                 <div class="score"><div class="score-row score-row--ours"><b>GRAM</b><span class="score-track"><span class="score-fill" style="--v:70%"></span></span><span>7/10</span></div><div class="score-row"><b>DIAL</b><span class="score-track"><span class="score-fill" style="--v:30%"></span></span><span>3/10</span></div></div>
               </div>
@@ -181,31 +322,28 @@
           <div class="demo-grid demo-grid--trio">
             <article class="demo-card">
               <a class="demo-media" href="assets/videos/one_book_under_basket.mp4" data-video-preview data-title="One book under the basket" data-prompt="Put the banana in the basket. (basket raised by one book on a 94 cm table)" aria-label="Watch One book under the basket in a larger player" aria-haspopup="dialog">
-                <video muted loop playsinline preload="none" poster="assets/posters/one_book_under_basket.jpg" data-src="assets/videos/one_book_under_basket.mp4" aria-hidden="true" tabindex="-1"></video>
+                <video muted loop playsinline preload="none" poster="assets/posters/one_book_under_basket.jpg" data-src="assets/inline/one_book_under_basket.mp4" aria-hidden="true" tabindex="-1"></video>
               </a>
               <div class="demo-copy">
-                <p class="demo-label">Raised container</p>
-                <h3>One book</h3>
+                <h3>One book under the basket</h3>
                 <div class="score"><div class="score-row score-row--ours"><b>GRAM</b><span class="score-track"><span class="score-fill" style="--v:90%"></span></span><span>9/10</span></div><div class="score-row"><b>DIAL</b><span class="score-track"><span class="score-fill" style="--v:60%"></span></span><span>6/10</span></div></div>
               </div>
             </article>
             <article class="demo-card">
               <a class="demo-media" href="assets/videos/two_book_under_basket.mp4" data-video-preview data-title="Two books under the basket" data-prompt="Put the banana in the basket. (basket raised by two books on a 94 cm table)" aria-label="Watch Two books under the basket in a larger player" aria-haspopup="dialog">
-                <video muted loop playsinline preload="none" poster="assets/posters/two_book_under_basket.jpg" data-src="assets/videos/two_book_under_basket.mp4" aria-hidden="true" tabindex="-1"></video>
+                <video muted loop playsinline preload="none" poster="assets/posters/two_book_under_basket.jpg" data-src="assets/inline/two_book_under_basket.mp4" aria-hidden="true" tabindex="-1"></video>
               </a>
               <div class="demo-copy">
-                <p class="demo-label">Raised container</p>
-                <h3>Two books</h3>
+                <h3>Two books under the basket</h3>
                 <div class="score"><div class="score-row score-row--ours"><b>GRAM</b><span class="score-track"><span class="score-fill" style="--v:100%"></span></span><span>10/10</span></div><div class="score-row"><b>DIAL</b><span class="score-track"><span class="score-fill" style="--v:40%"></span></span><span>4/10</span></div></div>
               </div>
             </article>
             <article class="demo-card">
               <a class="demo-media" href="assets/videos/three_book_under_basket.mp4" data-video-preview data-title="Three books under the basket" data-prompt="Put the banana in the basket. (basket raised by three books on a 94 cm table)" aria-label="Watch Three books under the basket in a larger player" aria-haspopup="dialog">
-                <video muted loop playsinline preload="none" poster="assets/posters/three_book_under_basket.jpg" data-src="assets/videos/three_book_under_basket.mp4" aria-hidden="true" tabindex="-1"></video>
+                <video muted loop playsinline preload="none" poster="assets/posters/three_book_under_basket.jpg" data-src="assets/inline/three_book_under_basket.mp4" aria-hidden="true" tabindex="-1"></video>
               </a>
               <div class="demo-copy">
-                <p class="demo-label">Raised container</p>
-                <h3>Three books</h3>
+                <h3>Three books under the basket</h3>
                 <div class="score"><div class="score-row score-row--ours"><b>GRAM</b><span class="score-track"><span class="score-fill" style="--v:50%"></span></span><span>5/10</span></div><div class="score-row"><b>DIAL</b><span class="score-track"><span class="score-fill" style="--v:20%"></span></span><span>2/10</span></div></div>
               </div>
             </article>
@@ -215,13 +353,13 @@
         <!-- Task 3 -->
         <div class="demo-group" id="task-structural">
           <header class="demo-group-heading">
-            <div class="demo-group-title"><span class="task-index" aria-hidden="true">3</span><div><p class="demo-label">Task 3 · Structural height</p><h2>The instruction names the tier.</h2></div></div>
-            <p>The robot must place the bread on the shelf tier named in the instruction. Only about 4% of the shelf trajectories in training name a tier.</p>
+            <div class="demo-group-title"><span class="task-index" aria-hidden="true">3</span><div><p class="demo-label"><span>03</span> Structural height</p><h2>Top or bottom shelf?</h2></div></div>
+            <p>Only about 4% of shelf demonstrations named a tier. Here, placing the bread on the wrong tier counts as a failure.</p>
           </header>
           <div class="demo-grid demo-grid--pair">
             <article class="demo-card">
               <a class="demo-media" href="assets/videos/bread_top.mp4" data-video-preview data-title="Bread → top tier" data-prompt="Place the bread on the top tier of the shelf." aria-label="Watch Bread to top tier in a larger player" aria-haspopup="dialog">
-                <video muted loop playsinline preload="none" poster="assets/posters/bread_top.jpg" data-src="assets/videos/bread_top.mp4" aria-hidden="true" tabindex="-1"></video>
+                <video muted loop playsinline preload="none" poster="assets/posters/bread_top.jpg" data-src="assets/inline/bread_top.mp4" aria-hidden="true" tabindex="-1"></video>
               </a>
               <div class="demo-copy">
                 <h3>Top tier</h3>
@@ -231,7 +369,7 @@
             </article>
             <article class="demo-card">
               <a class="demo-media" href="assets/videos/bread_bottom.mp4" data-video-preview data-title="Bread → bottom tier" data-prompt="Place the bread on the bottom tier of the shelf." aria-label="Watch Bread to bottom tier in a larger player" aria-haspopup="dialog">
-                <video muted loop playsinline preload="none" poster="assets/posters/bread_bottom.jpg" data-src="assets/videos/bread_bottom.mp4" aria-hidden="true" tabindex="-1"></video>
+                <video muted loop playsinline preload="none" poster="assets/posters/bread_bottom.jpg" data-src="assets/inline/bread_bottom.mp4" aria-hidden="true" tabindex="-1"></video>
               </a>
               <div class="demo-copy">
                 <h3>Bottom tier</h3>
@@ -245,7 +383,7 @@
         <!-- Side-by-side -->
         <div class="demo-group" id="compare">
           <header class="demo-group-heading">
-            <div class="demo-group-title"><span class="task-index task-index--vs" aria-hidden="true">vs</span><div><p class="demo-label">Side by side</p><h2>GRAM vs. baselines on the same test case.</h2></div></div>
+            <div class="demo-group-title"><span class="task-index task-index--vs" aria-hidden="true">vs</span><div><p class="demo-label">Side by side</p><h2>Compare policies</h2></div></div>
           </header>
           <div class="compare">
             <div class="compare-tabs" role="tablist" aria-label="Test case">
@@ -258,20 +396,20 @@
               <dl class="compare-spec">
                 <div><dt>Instruction</dt><dd class="compare-prompt">“Put the banana in the bowl.”</dd></div>
                 <div><dt>Success means</dt><dd>The banana is grasped from the table and ends up in the bowl.</dd></div>
-                <div><dt>Setting</dt><dd>Lowest table (88 cm), unseen in training. The policy has to reach lower than in any training trajectory to grasp.</dd></div>
+                <div><dt>Setting</dt><dd>The 88 cm table is 2 cm below the 90 cm training setup. A hand that closes too early misses the banana.</dd></div>
               </dl>
               <div class="compare-grid">
                 <div class="compare-cell compare-cell--ours">
                   <p class="compare-caption"><span class="compare-method"><b>GRAM</b></span><span class="compare-rate"><b>3</b>/10</span></p>
-                  <a class="demo-media" href="assets/videos/88cm.mp4" data-video-preview data-title="88 cm table · GRAM" data-prompt="Put the banana in the bowl." aria-label="Watch GRAM on 88 cm table in a larger player" aria-haspopup="dialog"><video muted loop playsinline preload="none" poster="assets/posters/88cm.jpg" data-src="assets/videos/88cm.mp4" aria-hidden="true" tabindex="-1"></video></a>
+                  <a class="demo-media" href="assets/videos/88cm.mp4" data-video-preview data-title="88 cm table · GRAM" data-prompt="Put the banana in the bowl." aria-label="Watch GRAM on 88 cm table in a larger player" aria-haspopup="dialog"><video muted loop playsinline preload="none" poster="assets/posters/88cm.jpg" data-src="assets/inline/88cm.mp4" aria-hidden="true" tabindex="-1"></video></a>
                 </div>
                 <div class="compare-cell">
                   <p class="compare-caption"><span class="compare-method"><b>DIAL</b></span><span class="compare-rate"><b>0</b>/10</span></p>
-                  <a class="demo-media" href="assets/videos/88cm_baseline.mp4" data-video-preview data-title="88 cm table · DIAL" data-prompt="Put the banana in the bowl." aria-label="Watch DIAL on 88 cm table in a larger player" aria-haspopup="dialog"><video muted loop playsinline preload="none" poster="assets/posters/88cm_baseline.jpg" data-src="assets/videos/88cm_baseline.mp4" aria-hidden="true" tabindex="-1"></video></a>
+                  <a class="demo-media" href="assets/videos/88cm_baseline.mp4" data-video-preview data-title="88 cm table · DIAL" data-prompt="Put the banana in the bowl." aria-label="Watch DIAL on 88 cm table in a larger player" aria-haspopup="dialog"><video muted loop playsinline preload="none" poster="assets/posters/88cm_baseline.jpg" data-src="assets/inline/88cm_baseline.mp4" aria-hidden="true" tabindex="-1"></video></a>
                 </div>
                 <div class="compare-cell">
                   <p class="compare-caption"><span class="compare-method"><b>π<sub>0.5</sub></b></span><span class="compare-rate"><b>3</b>/10</span></p>
-                  <a class="demo-media" href="assets/videos/88cm_pi05_10hz.mp4" data-video-preview data-title="88 cm table · π0.5" data-prompt="Put the banana in the bowl." aria-label="Watch π0.5 on 88 cm table in a larger player" aria-haspopup="dialog"><video muted loop playsinline preload="none" poster="assets/posters/88cm_pi05_10hz.jpg" data-src="assets/videos/88cm_pi05_10hz.mp4" aria-hidden="true" tabindex="-1"></video></a>
+                  <a class="demo-media" href="assets/videos/88cm_pi05_10hz.mp4" data-video-preview data-title="88 cm table · π0.5" data-prompt="Put the banana in the bowl." aria-label="Watch π0.5 on 88 cm table in a larger player" aria-haspopup="dialog"><video muted loop playsinline preload="none" poster="assets/posters/88cm_pi05_10hz.jpg" data-src="assets/inline/88cm_pi05_10hz.mp4" aria-hidden="true" tabindex="-1"></video></a>
                 </div>
               </div>
             </div>
@@ -279,54 +417,54 @@
               <dl class="compare-spec">
                 <div><dt>Instruction</dt><dd class="compare-prompt">“Put the banana in the basket.”</dd></div>
                 <div><dt>Success means</dt><dd>The banana ends up in the raised basket, without knocking the basket over.</dd></div>
-                <div><dt>Setting</dt><dd>Basket raised by three books on an unseen 94 cm table. No training trajectory has a raised container.</dd></div>
+                <div><dt>Setting</dt><dd>The table is 94 cm high. Three books raise the basket while the banana stays on the table.</dd></div>
               </dl>
               <div class="compare-grid">
                 <div class="compare-cell compare-cell--ours">
                   <p class="compare-caption"><span class="compare-method"><b>GRAM</b></span><span class="compare-rate"><b>5</b>/10</span></p>
-                  <a class="demo-media" href="assets/videos/three_book_under_basket.mp4" data-video-preview data-title="3 books under basket · GRAM" data-prompt="Put the banana in the basket." aria-label="Watch GRAM on 3 books under basket in a larger player" aria-haspopup="dialog"><video muted loop playsinline preload="none" poster="assets/posters/three_book_under_basket.jpg" data-src="assets/videos/three_book_under_basket.mp4" aria-hidden="true" tabindex="-1"></video></a>
+                  <a class="demo-media" href="assets/videos/three_book_under_basket.mp4" data-video-preview data-title="3 books under basket · GRAM" data-prompt="Put the banana in the basket." aria-label="Watch GRAM on 3 books under basket in a larger player" aria-haspopup="dialog"><video muted loop playsinline preload="none" poster="assets/posters/three_book_under_basket.jpg" data-src="assets/inline/three_book_under_basket.mp4" aria-hidden="true" tabindex="-1"></video></a>
                 </div>
                 <div class="compare-cell">
                   <p class="compare-caption"><span class="compare-method"><b>DIAL</b></span><span class="compare-rate"><b>2</b>/10</span></p>
-                  <a class="demo-media" href="assets/videos/three_book_under_basket_baseline.mp4" data-video-preview data-title="3 books under basket · DIAL" data-prompt="Put the banana in the basket." aria-label="Watch DIAL on 3 books under basket in a larger player" aria-haspopup="dialog"><video muted loop playsinline preload="none" poster="assets/posters/three_book_under_basket_baseline.jpg" data-src="assets/videos/three_book_under_basket_baseline.mp4" aria-hidden="true" tabindex="-1"></video></a>
+                  <a class="demo-media" href="assets/videos/three_book_under_basket_baseline.mp4" data-video-preview data-title="3 books under basket · DIAL" data-prompt="Put the banana in the basket." aria-label="Watch DIAL on 3 books under basket in a larger player" aria-haspopup="dialog"><video muted loop playsinline preload="none" poster="assets/posters/three_book_under_basket_baseline.jpg" data-src="assets/inline/three_book_under_basket_baseline.mp4" aria-hidden="true" tabindex="-1"></video></a>
                 </div>
               </div>
             </div>
             <div class="compare-panel" role="tabpanel" id="cmp-top" aria-labelledby="tab-top" hidden>
               <dl class="compare-spec">
                 <div><dt>Instruction</dt><dd class="compare-prompt">“Place the bread on the top tier of the shelf.”</dd></div>
-                <div><dt>Success means</dt><dd>The bread lands on the tier named in the instruction (correct tier), not just anywhere in the shelf.</dd></div>
+                <div><dt>Success means</dt><dd>The bread must land on the requested tier.</dd></div>
                 <div><dt>Setting</dt><dd>Only about 4% of shelf trajectories in training name a tier.</dd></div>
               </dl>
               <div class="compare-grid">
                 <div class="compare-cell compare-cell--ours">
                   <p class="compare-caption"><span class="compare-method"><b>GRAM</b></span><span class="compare-rate"><b>4</b>/10</span></p>
-                  <a class="demo-media" href="assets/videos/bread_top.mp4" data-video-preview data-title="Bread → top tier · GRAM" data-prompt="Place the bread on the top tier of the shelf." aria-label="Watch GRAM on Bread → top tier in a larger player" aria-haspopup="dialog"><video muted loop playsinline preload="none" poster="assets/posters/bread_top.jpg" data-src="assets/videos/bread_top.mp4" aria-hidden="true" tabindex="-1"></video></a>
+                  <a class="demo-media" href="assets/videos/bread_top.mp4" data-video-preview data-title="Bread → top tier · GRAM" data-prompt="Place the bread on the top tier of the shelf." aria-label="Watch GRAM on Bread → top tier in a larger player" aria-haspopup="dialog"><video muted loop playsinline preload="none" poster="assets/posters/bread_top.jpg" data-src="assets/inline/bread_top.mp4" aria-hidden="true" tabindex="-1"></video></a>
                 </div>
                 <div class="compare-cell">
                   <p class="compare-caption"><span class="compare-method"><b>DIAL</b></span><span class="compare-rate"><b>3</b>/10</span></p>
-                  <a class="demo-media" href="assets/videos/bread_top_baseline.mp4" data-video-preview data-title="Bread → top tier · DIAL" data-prompt="Place the bread on the top tier of the shelf." aria-label="Watch DIAL on Bread → top tier in a larger player" aria-haspopup="dialog"><video muted loop playsinline preload="none" poster="assets/posters/bread_top_baseline.jpg" data-src="assets/videos/bread_top_baseline.mp4" aria-hidden="true" tabindex="-1"></video></a>
+                  <a class="demo-media" href="assets/videos/bread_top_baseline.mp4" data-video-preview data-title="Bread → top tier · DIAL" data-prompt="Place the bread on the top tier of the shelf." aria-label="Watch DIAL on Bread → top tier in a larger player" aria-haspopup="dialog"><video muted loop playsinline preload="none" poster="assets/posters/bread_top_baseline.jpg" data-src="assets/inline/bread_top_baseline.mp4" aria-hidden="true" tabindex="-1"></video></a>
                 </div>
               </div>
             </div>
             <div class="compare-panel" role="tabpanel" id="cmp-bottom" aria-labelledby="tab-bottom" hidden>
               <dl class="compare-spec">
                 <div><dt>Instruction</dt><dd class="compare-prompt">“Place the bread on the bottom tier of the shelf.”</dd></div>
-                <div><dt>Success means</dt><dd>The bread lands on the tier named in the instruction (correct tier), not just anywhere in the shelf.</dd></div>
-                <div><dt>Setting</dt><dd>DIAL never reaches the bottom tier when instructed. π<sub>0.5</sub> follows tier instructions well, likely helped by its pre-trained checkpoint.</dd></div>
+                <div><dt>Success means</dt><dd>The bread must land on the requested tier.</dd></div>
+                <div><dt>Setting</dt><dd>DIAL placed the bread on the shelf in four trials, always on the wrong tier. GRAM reached the bottom tier in five.</dd></div>
               </dl>
               <div class="compare-grid">
                 <div class="compare-cell compare-cell--ours">
                   <p class="compare-caption"><span class="compare-method"><b>GRAM</b></span><span class="compare-rate"><b>5</b>/10</span></p>
-                  <a class="demo-media" href="assets/videos/bread_bottom.mp4" data-video-preview data-title="Bread → bottom tier · GRAM" data-prompt="Place the bread on the bottom tier of the shelf." aria-label="Watch GRAM on Bread → bottom tier in a larger player" aria-haspopup="dialog"><video muted loop playsinline preload="none" poster="assets/posters/bread_bottom.jpg" data-src="assets/videos/bread_bottom.mp4" aria-hidden="true" tabindex="-1"></video></a>
+                  <a class="demo-media" href="assets/videos/bread_bottom.mp4" data-video-preview data-title="Bread → bottom tier · GRAM" data-prompt="Place the bread on the bottom tier of the shelf." aria-label="Watch GRAM on Bread → bottom tier in a larger player" aria-haspopup="dialog"><video muted loop playsinline preload="none" poster="assets/posters/bread_bottom.jpg" data-src="assets/inline/bread_bottom.mp4" aria-hidden="true" tabindex="-1"></video></a>
                 </div>
                 <div class="compare-cell">
                   <p class="compare-caption"><span class="compare-method"><b>DIAL</b></span><span class="compare-rate"><b>0</b>/10</span></p>
-                  <a class="demo-media" href="assets/videos/bread_bottom_baseline.mp4" data-video-preview data-title="Bread → bottom tier · DIAL" data-prompt="Place the bread on the bottom tier of the shelf." aria-label="Watch DIAL on Bread → bottom tier in a larger player" aria-haspopup="dialog"><video muted loop playsinline preload="none" poster="assets/posters/bread_bottom_baseline.jpg" data-src="assets/videos/bread_bottom_baseline.mp4" aria-hidden="true" tabindex="-1"></video></a>
+                  <a class="demo-media" href="assets/videos/bread_bottom_baseline.mp4" data-video-preview data-title="Bread → bottom tier · DIAL" data-prompt="Place the bread on the bottom tier of the shelf." aria-label="Watch DIAL on Bread → bottom tier in a larger player" aria-haspopup="dialog"><video muted loop playsinline preload="none" poster="assets/posters/bread_bottom_baseline.jpg" data-src="assets/inline/bread_bottom_baseline.mp4" aria-hidden="true" tabindex="-1"></video></a>
                 </div>
                 <div class="compare-cell">
                   <p class="compare-caption"><span class="compare-method"><b>π<sub>0.5</sub></b></span><span class="compare-rate"><b>5</b>/10</span></p>
-                  <a class="demo-media" href="assets/videos/bread_bottom_pi05_10hz.mp4" data-video-preview data-title="Bread → bottom tier · π0.5" data-prompt="Place the bread on the bottom tier of the shelf." aria-label="Watch π0.5 on Bread → bottom tier in a larger player" aria-haspopup="dialog"><video muted loop playsinline preload="none" poster="assets/posters/bread_bottom_pi05_10hz.jpg" data-src="assets/videos/bread_bottom_pi05_10hz.mp4" aria-hidden="true" tabindex="-1"></video></a>
+                  <a class="demo-media" href="assets/videos/bread_bottom_pi05_10hz.mp4" data-video-preview data-title="Bread → bottom tier · π0.5" data-prompt="Place the bread on the bottom tier of the shelf." aria-label="Watch π0.5 on Bread → bottom tier in a larger player" aria-haspopup="dialog"><video muted loop playsinline preload="none" poster="assets/posters/bread_bottom_pi05_10hz.jpg" data-src="assets/inline/bread_bottom_pi05_10hz.mp4" aria-hidden="true" tabindex="-1"></video></a>
                 </div>
               </div>
             </div>
@@ -337,12 +475,24 @@
         </div>
       </section>
 
+      <section class="overview" id="overview" aria-labelledby="overview-title">
+        <h2 id="overview-title">Overview</h2>
+        <p>Predicting what a successful placement looks like can help a robot choose its next action. But the same goal image can call for different reaches when the table moves. In our tests, changing the geometry had little effect on a policy that relied heavily on the visual goal.</p>
+        <p>GRAM estimates depth from stereo images and models the 3D relations between the hands and their targets. It turns these relations into action proposals. We test how well the resulting policy adapts to new positions and heights in <a href="#benchmark">RoboCasa-Geom</a> and on the IRON humanoid.</p>
+        <figure class="research-figure">
+          <a href="assets/figures/teaser_shadow.jpg" data-preview data-title="Overview" data-caption="GRAM explicitly models geometric relations between task-relevant entities for the action expert, rather than directly conditioning it on geometric features. This mitigates shortcut learning induced by visual-goal conditioning. RoboCasa-Geom systematically evaluates spatial generalization, and GRAM shows superior real-world humanoid performance under variations in absolute, relational, and structural height." aria-label="Enlarge the overview figure" aria-haspopup="dialog">
+            <img src="assets/figures/teaser_shadow.jpg" width="2200" height="818" decoding="async" loading="lazy" alt="Overview: RoboCasa-Geom radar chart, the GRAM model, and humanoid real-robot results.">
+          </a>
+          <figcaption><b>Overview.</b> GRAM explicitly models geometric relations between task-relevant entities, mitigating the shortcut induced by visual-goal conditioning, and generalizes across lateral, depth, and height variation in simulation and on a real humanoid.</figcaption>
+        </figure>
+      </section>
+
       <div class="catalog">
         <!-- ===================== Method ===================== -->
         <section class="catalog-section" id="method" aria-labelledby="method-title">
           <header class="category-heading">
             <h2 id="method-title">Method</h2>
-            <p>Why visual-goal policies ignore geometry, and how explicit relations between hands and targets fix it.</p>
+            <p>How hand–target relations guide the action model.</p>
           </header>
           <div class="research-content">
             <article class="research-block" id="method-shortcut">
@@ -358,8 +508,9 @@
             </article>
 
             <article class="research-block" id="method-architecture">
-              <h3>Geometric Relational Action Model</h3>
-              <p>GRAM builds on a VLA that predicts future visual latents through <span class="token token--goal">visual-goal</span> tokens, and incorporates geometry through three stages. All token representations condition the flow-matching action expert.</p>
+              <h3>Geometric relational modeling</h3>
+              <p><a class="next-study" href="assets/film/gram.mp4" data-start-film="6.3">Watch the method <span aria-hidden="true">↗</span></a></p>
+              <p>To put a can in a bowl, the robot needs to know where to grasp the can and where to release it. GRAM models how the hand relates to both targets in 3D. It decodes those relations into action proposals that guide the policy alongside its predicted <span class="token token--goal">visual goal</span>.</p>
               <ol class="stage-flow" aria-label="GRAM stages">
                 <li><h4>Geometric perception</h4><p>FoundationStereo estimates depth from the humanoid's stereo head camera, back-projected into a pointmap and encoded by self-attention.</p></li>
                 <li><h4>Relational modeling</h4><p><span class="token token--actor">actor</span> tokens from proprioception localize the hands; <span class="token token--target">target</span> tokens from the LLM localize instruction-relevant objects. Pairwise enumeration builds <span class="token token--relation">relation</span> tokens.</p></li>
@@ -431,7 +582,7 @@
         <section class="catalog-section" id="results" aria-labelledby="results-title">
           <header class="category-heading">
             <h2 id="results-title">Results</h2>
-            <p>Simulation experiments and real-world experiments.</p>
+            <p>Success rates in simulation and on IRON.</p>
           </header>
           <div class="research-content">
             <section class="research-group" id="sim" aria-labelledby="sim-title" style="border-top:0;padding-top:0">
@@ -458,7 +609,7 @@
                         <tr><th scope="row">π<sub>0.5</sub></th><td class="vr">46.8</td><td class="vr">47.8</td><td>51.4</td><td>30.7</td><td class="vr">41.1</td><td>39.9</td><td>24.3</td><td class="vr">35.3</td><td>26.6</td><td>29.8</td><td class="vr">50.4</td><td>44.9</td></tr>
                         <tr><th scope="row">FastWAM</th><td class="vr second">73.3</td><td class="vr">68.0</td><td>75.0</td><td class="best">55.7</td><td class="vr">60.4</td><td>58.9</td><td>53.6</td><td class="vr">51.6</td><td>44.9</td><td>53.8</td><td class="vr">69.4</td><td>66.9</td></tr>
                         <tr><th scope="row">X-WAM</th><td class="vr">71.0</td><td class="vr">66.0</td><td>72.3</td><td>51.9</td><td class="vr second">61.6</td><td class="second">61.2</td><td>58.0</td><td class="vr">51.0</td><td class="second">50.6</td><td>55.0</td><td class="vr">71.7</td><td>68.2</td></tr>
-                        <tr><th scope="row">DIAL (baseline)</th><td class="vr">70.2</td><td class="vr second">73.4</td><td class="second">77.9</td><td>50.3</td><td class="vr">58.0</td><td class="best">65.3</td><td class="second">59.9</td><td class="vr">47.4</td><td>50.1</td><td class="second">60.1</td><td class="vr second">74.7</td><td class="second">69.9</td></tr>
+                        <tr><th scope="row">Baseline</th><td class="vr">70.2</td><td class="vr second">73.4</td><td class="second">77.9</td><td>50.3</td><td class="vr">58.0</td><td class="best">65.3</td><td class="second">59.9</td><td class="vr">47.4</td><td>50.1</td><td class="second">60.1</td><td class="vr second">74.7</td><td class="second">69.9</td></tr>
                         <tr class="ours"><th scope="row">GRAM (ours)</th><td class="vr best">77.0</td><td class="vr best">75.8</td><td class="best">82.1</td><td class="second">53.2</td><td class="vr best">71.1</td><td class="best">65.3</td><td class="best">61.3</td><td class="vr best">62.2</td><td class="best">61.1</td><td class="best">61.1</td><td class="vr best">77.1</td><td class="best">73.4</td></tr>
                       </tbody>
                     </table>
@@ -471,7 +622,7 @@
             <section class="research-group" id="real" aria-labelledby="real-title">
               <header class="research-group-heading">
                 <h3 id="real-title">Real-world humanoid</h3>
-                <p>Three height-related tasks on an IRON humanoid, 10 trials per test case, no fine-tuning.</p>
+                <p>Each policy trained on about 60,000 teleoperated demonstrations. We evaluated 12 setups on IRON, with ten trials per setup and no fine-tuning.</p>
               </header>
               <article class="research-block">
                 <figure class="research-figure" style="margin-top:0">
@@ -511,10 +662,11 @@
           <div class="citation-content">
             <div class="citation-block" aria-label="BibTeX citation">
               <button class="citation-copy" type="button" aria-label="Copy BibTeX" aria-controls="citation-bibtex">Copy</button>
-              <pre class="citation-pre" id="citation-bibtex" tabindex="0" aria-label="GRAM BibTeX citation"><code>@misc{zhong2026gram,
-  title  = {GRAM: Geometric Relational Action Model for Robotic Manipulation},
-  author = {Zhong, Yingji and Zheng, Xiaoji and Guo, Xiaoyang and Yue, Xiaoyu and Bai, Jiawang and Wei, Jiacheng and Ge, Yixiao and Xu, Dan},
-  year   = {2026}
+              <pre class="citation-pre" id="citation-bibtex" tabindex="0" aria-label="GRAM BibTeX citation"><code>@article{zhong2026gram,
+  title={GRAM: Geometric Relational Action Model for Robotic Manipulation},
+  author={Zhong, Yingji and Zheng, Xiaoji and Guo, Xiaoyang and Yue, Xiaoyu and Bai, Jiawang and Wei, Jiacheng and Ge, Yixiao and Xu, Dan},
+  journal={arXiv preprint arXiv:2612.40603},
+  year={2026}
 }</code></pre>
             </div>
             <p class="citation-status" role="status" aria-live="polite"></p>
@@ -530,8 +682,16 @@
 
   <footer class="site-footer">
     <a class="footer-brand" href="#top">GRAM <span>/ Geometric Relational Action Model</span></a>
-    <p>GRAM · XPENG Robotics</p>
+    <p>HKUST × XPENG Robotics</p>
   </footer>
+
+  <dialog id="theater" aria-label="GRAM project video">
+    <div class="theater-bar">
+      <a href="assets/film/gram.mp4" download="GRAM.mp4">Download video ↓</a>
+      <button class="close-film" type="button" aria-label="Close video">Close <span aria-hidden="true">×</span></button>
+    </div>
+    <video controls playsinline preload="none" poster="assets/film/poster.jpg" aria-label="GRAM, 61-second project video with instrumental music and on-screen text" src="assets/film/gram.mp4" data-mobile="assets/film/mobile.mp4"></video>
+  </dialog>
 
   <dialog class="video-dialog animated-dialog" aria-labelledby="video-title" aria-describedby="video-prompt">
     <div class="dialog-heading"><div><p class="eyebrow">REAL-WORLD HUMANOID · DEMONSTRATION</p><h2 id="video-title">GRAM demo</h2></div><button class="icon-button dialog-close video-close" type="button" aria-label="Close video">×</button></div>
